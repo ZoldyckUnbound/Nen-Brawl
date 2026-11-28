@@ -369,9 +369,9 @@ function DialogView({ game, br }: { game: Game; br: BrHudState }) {
   return (
     <div className="pointer-events-auto absolute inset-0 z-40 grid place-items-center overflow-y-auto bg-black/55 p-3 backdrop-blur-[2px]" onClick={dismiss}>
       <div className="nb-panel w-[min(560px,96vw)] rounded-2xl border border-yellow-300/60 bg-[#14101f]/95 p-4 shadow-[0_0_40px_rgba(255,200,60,.2)]" onClick={(e) => e.stopPropagation()}>
-        <div className="text-[10px] font-black tracking-[0.4em] text-yellow-300">{d.npc.toUpperCase()}</div>
-        <div className="text-xl font-black tracking-wide">{d.title}</div>
-        <p className="mt-1 text-[13px] leading-5 text-white/80">{d.text}</p>
+        <div className="text-[10px] font-black tracking-[0.4em] text-yellow-300">{(d.npc ?? '').toUpperCase()}</div>
+        <div className="text-xl font-black tracking-wide">{d.title ?? ''}</div>
+        <p className="mt-1 text-[13px] leading-5 text-white/80">{d.text ?? ''}</p>
         {d.reels && <div className="my-2 flex justify-center gap-2">{d.reels.map((r, i) => <div key={i} className="grid h-16 w-16 place-items-center rounded-xl border-2 border-yellow-300 bg-black text-3xl font-black text-red-400 shadow-[0_0_16px_rgba(255,210,63,.5)]">{r}</div>)}</div>}
         {d.hand && (
           <div className="my-2 space-y-1 text-center text-lg font-black">
