@@ -20,7 +20,9 @@ function fileProtocolFix() {
         if (!fs.existsSync(p)) return;
         let html = fs.readFileSync(p, "utf8");
         const orig = html;
-        html = html.replace('<script type="module" crossorigin>', "<script>");
+        // type="module" is implicitly deferred; a plain <script> in <head> is not — add defer so
+        // document.getElementById("root") exists when the bundle runs (otherwise blank black screen).
+        html = html.replace('<script type="module" crossorigin>', "<script defer>");
         html = html.replace('<style rel="stylesheet" crossorigin>', "<style>");
         if (html !== orig) fs.writeFileSync(p, html);
       } catch {}
