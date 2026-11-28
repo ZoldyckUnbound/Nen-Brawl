@@ -360,7 +360,8 @@ function Binder({ game, br }: { game: Game; br: BrHudState }) {
 }
 
 function DialogView({ game, br }: { game: Game; br: BrHudState }) {
-  const d = br.dialog!;
+  const d = br.dialog;
+  if (!d) return null;
   // On a phone the dialog is opened by the same finger that then taps: opening happened on pointerdown, and the
   // backdrop's click arrives a few milliseconds later – which used to close the dialog before you could read it.
   const readyAt = useRef(performance.now() + 320);
