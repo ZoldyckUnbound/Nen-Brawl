@@ -1977,8 +1977,8 @@ export class BR {
   private mapOpts(): DialogOpt[] {
     const J = (n: number) => n.toLocaleString() + ' J';
     return [
-      { id: 'buy_chart', label: 'Island Chart', sub: `${J(this.price(3000))} · rough outline of the island, you and your teammates`, disabled: this.mapLevel >= 1 || this.jenny < this.price(3000) },
-      { id: 'buy_atlas', label: 'Greed Island Atlas', sub: `${J(this.price(14000))} · full atlas: biomes, roads, towns, dungeons and rare sites`, disabled: this.mapLevel >= 2 || this.jenny < this.price(14000) },
+      { id: 'buy_chart', label: 'Island Chart', sub: `${J(this.price(5000))} · rough outline of the island, you and your teammates`, disabled: this.mapLevel >= 1 || this.jenny < this.price(5000) },
+      { id: 'buy_atlas', label: 'Greed Island Atlas', sub: `${J(this.price(16000))} · full atlas: biomes, roads, towns, dungeons and rare sites`, disabled: this.mapLevel >= 2 || this.jenny < this.price(16000) },
     ];
   }
   /** when the current dialog was opened – a tap that opened it must not instantly dismiss it (see DialogView) */
@@ -1997,7 +1997,7 @@ export class BR {
         break;
       }
       case 'diner': this.dialog = { id: 'diner', npc: 'Cat', title: 'Cat Diner', text: 'Nyaa~ Hungry, hunter? Eat up, or ask us what we heard.', opts: [{ id: 'meal', label: 'Hot meal', sub: `${J(this.price(800))} · heal 50% + 10% speed for 60s`, disabled: this.jenny < this.price(800) }, { id: 'gossip', label: 'Ask for gossip (free)', sub: 'Reveals the 3 nearest players on your map' }, { id: 'bye', label: 'Leave' }] }; break;
-      case 'spells': this.dialog = { id: 'spells', npc: 'Shop', title: 'Spell Card Shop · Masadora', text: `The only place spell cards are sold: 3 random spells for ${J(this.price(10000))}. You have ${J(this.jenny)}.`, opts: [{ id: 'pack', label: 'Buy a spell pack (3 cards)', sub: J(this.price(10000)), disabled: this.jenny < this.price(10000) }, { id: 'bye', label: 'Leave' }] }; break;
+      case 'spells': this.dialog = { id: 'spells', npc: 'Shop', title: 'Spell Card Shop · Masadora', text: `The only place spell cards are sold: 3 random spells for ${J(this.price(12000))}. You have ${J(this.jenny)}.`, opts: [{ id: 'pack', label: 'Buy a spell pack (3 cards)', sub: J(this.price(12000)), disabled: this.jenny < this.price(12000) }, { id: 'bye', label: 'Leave' }] }; break;
       case 'king': this.dialog = { id: 'king', npc: 'King', title: 'Dorias Casino', text: `Welcome to Dorias! Try your luck. Triple 7 wins a legendary card. You have ${J(this.jenny)}.`, opts: this.casinoOpts() }; break;
       case 'biscuit': this.dialog = { id: 'biscuit', npc: 'Biscuit', title: 'Biscuit · Trainer', text: "Hmph. You look soft. Strike three Cyclops in the Badlands and I'll reward you. Or pay for training.", opts: [{ id: 'q_cyclops', label: 'Mission: defeat 3 Cyclops' }, { id: 'train', label: 'Train (2,500 J)', sub: '+1 level', disabled: this.jenny < 2500 }, { id: 'bye', label: 'Leave' }] }; break;
       case 'razor': this.dialog = { id: 'razor', npc: 'Razor', title: "Razor's Dodgeball", text: 'Survive 40 seconds of my dodgeballs with at least one of your three lives and I will give you a rare card.', opts: [{ id: 'dodge', label: 'Play dodgeball' }, { id: 'bye', label: 'Not now' }] }; break;
@@ -2039,9 +2039,9 @@ export class BR {
       case 'sellcol': { let tot = 0; for (const c of [...this.inv]) { if (CARDS[c].type === 'collect' && c !== 's100' && c !== 's101') { tot += this.sellValue(c); this.removeCard(c); } } this.addJenny(tot, true); this.toast(tot ? `Sold collectibles for ${J(tot)}` : 'Nothing to sell', '#ffe066'); refresh(); break; }
       case 'meal': { const pr = this.price(800); if (this.jenny >= pr) { this.jenny -= pr; g.heal(g.player, g.player.maxHp * 0.5); g.player.speedMult = 1.1; g.player.buffT = 60; sfx('level'); } refresh(); break; }
       case 'gossip': this.revealNear(3, 14, 200); this.toast('The cats whisper where players are…', '#bfe8ff'); this.closeDialog(); break;
-      case 'pack': { const pr = this.price(10000); if (this.jenny >= pr) { this.jenny -= pr; for (let i = 0; i < 3; i++) this.addCard(rollCard(1, this.luck + 0.05, 1.5 > 1 ? 1 : 1) && pick(SPELL_IDS) ? this.rollSpell() : 'p1001'); sfx('level'); } refresh(); break; }
+      case 'pack': { const pr = this.price(12000); if (this.jenny >= pr) { this.jenny -= pr; for (let i = 0; i < 3; i++) this.addCard(rollCard(1, this.luck + 0.05, 1.5 > 1 ? 1 : 1) && pick(SPELL_IDS) ? this.rollSpell() : 'p1001'); sfx('level'); } refresh(); break; }
       case 'train': if (this.jenny >= 2500) { this.jenny -= 2500; g.gainXp(this.xpNeedNow(), 0); } refresh(); break;
-      case 'buy_chart': case 'buy_atlas': { const chart = id === 'buy_chart'; const pr = this.price(chart ? 3000 : 14000); if (this.jenny >= pr && this.mapLevel < (chart ? 1 : 2)) { this.jenny -= pr; if (!chart) this.removeCard('s101'); this.addCard(chart ? 's101' : 's100'); sfx('level'); } refresh(); break; }
+      case 'buy_chart': case 'buy_atlas': { const chart = id === 'buy_chart'; const pr = this.price(chart ? 5000 : 16000); if (this.jenny >= pr && this.mapLevel < (chart ? 1 : 2)) { this.jenny -= pr; if (!chart) this.removeCard('s101'); this.addCard(chart ? 's101' : 's100'); sfx('level'); } refresh(); break; }
       case 'slots': this.playSlots(); break;
       case 'poker': this.playPoker(); break;
       case 'dice': this.playDice(); break;

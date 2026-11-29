@@ -148,6 +148,7 @@ function MapView({ br, game }: { br: BrHudState; game: Game }) {
   const world = game.br!.world, W = world.mapW, lvl = br.mapLevel;
   const st = useRef({ cx: br.mini.x, cz: br.mini.z, scale: 0, w: 800, h: 560, ptr: new Map<number, { x: number; y: number }>(), pd: 0, ps: 0, drag: false, hx: 0, hz: 0, hover: false });
   const [hint, setHint] = useState(true);
+  const [hoverPoi, setHoverPoi] = useState<typeof POIS[number] | null>(null);
   useEffect(() => { const t = window.setTimeout(() => setHint(false), 6000); return () => window.clearTimeout(t); }, []);
   const minScale = (h: number, w: number) => W / Math.min(w, h) * 0.62, maxScale = 3.2;
 
@@ -228,6 +229,13 @@ function MapView({ br, game }: { br: BrHudState; game: Game }) {
     if (s.ptr.size === 1) { s.cx -= (e.clientX - p.x) * s.scale; s.cz -= (e.clientY - p.y) * s.scale; }
     else if (s.ptr.size === 2) { s.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); const [a, b] = [...s.ptr.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (s.pd > 0) { s.scale = clampN(s.ps * (s.pd / d), maxScale, W / Math.min(s.w, s.h) * 1.15); } }
     s.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // hover POI lore
+    const rect = (e.target as HTMLElement).getBoundingClientRect();
+    const mxWorld = s.cx + (e.clientX - rect.left - s.w/2) * s.scale;
+    const mzWorld = s.cz + (e.clientY - rect.top - s.h/2) * s.scale;
+    let best: typeof POIS[number] | null = null; let bestD = 38 * s.scale;
+    for (const p of POIS) { const d = Math.hypot(p.x - mxWorld, p.z - mzWorld); if (d < Math.max(p.r*0.55, bestD)) { bestD = d; best = p; } }
+    setHoverPoi(best);
   };
   const up = (e: React.PointerEvent) => { s.ptr.delete(e.pointerId); if (!s.ptr.size) s.drag = false; };
   const zoomBtn = (k: number) => { s.scale = clampN(s.scale * k, maxScale, W / Math.min(s.w, s.h) * 1.15); };
@@ -240,6 +248,7 @@ function MapView({ br, game }: { br: BrHudState; game: Game }) {
         {[['+', 0.7, 'Zoom in'], ['−', 1.4, 'Zoom out']].map(([l, k, t]) => <button key={l as string} title={t as string} onClick={() => zoomBtn(k as number)} className="grid h-9 w-9 place-items-center rounded-lg border border-white/25 bg-black/65 text-lg font-black backdrop-blur transition hover:border-yellow-300 hover:text-yellow-200 active:scale-95">{l}</button>)}
         <button title="Center on you" onClick={() => { s.cx = br.mini.x; s.cz = br.mini.z; }} className="grid h-9 w-9 place-items-center rounded-lg border border-white/25 bg-black/65 text-base backdrop-blur transition hover:border-yellow-300 active:scale-95">◎</button>
       </div>
+      {hoverPoi && lvl >= 1 && <div className="pointer-events-none absolute bottom-3 left-3 max-w-[min(420px,55vw)] rounded-xl border border-yellow-300/40 bg-black/80 p-3 backdrop-blur"><div className="text-[11px] font-black tracking-[0.2em] text-yellow-300">{hoverPoi.name.toUpperCase()} · {hoverPoi.sub}</div>{hoverPoi.lore && <div className="mt-1 text-[12px] leading-4 text-white/85">{hoverPoi.lore}</div>}{hoverPoi.hint && <div className="mt-1 text-[10px] font-bold tracking-wide text-amber-200/80">› {hoverPoi.hint}</div>}</div>}
       {hint && <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-white/20 bg-black/65 px-3 py-1 text-center text-[11px] font-bold tracking-wide text-white/80 backdrop-blur">Drag to explore · scroll / pinch to zoom · double-click to focus · F to recenter{lvl < 2 ? ' · a map card widens the zoom' : ''}</div>}
       <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-white/15 bg-black/55 px-2.5 py-1.5 text-[10px] font-black leading-4 tracking-wider backdrop-blur">
         <div className="text-yellow-300">{lvl >= 2 ? 'GREED ISLAND ATLAS' : lvl === 1 ? 'ISLAND CHART' : 'LOCAL SURROUNDINGS'}</div>
@@ -329,7 +338,7 @@ function Binder({ game, br }: { game: Game; br: BrHudState }) {
           {/* right page: pockets */}
           <section className="relative flex min-h-0 flex-1 flex-col p-3 md:p-5">
             <div className="mb-2 flex items-center gap-1.5 text-[10px] font-black tracking-widest">
-              {([['spec', '🃏 SPECIFIED'], ['spell', `🔮 FREE ${br.spellCount}/18`], ['info', '📜 MISSIONS']] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className="rounded-t-lg border border-b-0 px-3 py-1.5 transition" style={{ borderColor: tab === k ? '#ffd23f' : 'rgba(255,255,255,.14)', background: tab === k ? 'rgba(255,210,63,.16)' : 'rgba(255,255,255,.03)', color: tab === k ? '#ffe9a0' : undefined }}>{l}</button>)}
+              {([['spec', 'SPECIFIED'], ['spell', `SPELLS ${br.spellCount}/18`], ['info', 'MISSIONS']] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className="rounded-t-lg border border-b-0 px-3 py-1.5 transition" style={{ borderColor: tab === k ? '#ffd23f' : 'rgba(255,255,255,.14)', background: tab === k ? 'rgba(255,210,63,.16)' : 'rgba(255,255,255,.03)', color: tab === k ? '#ffe9a0' : undefined }}>{l}</button>)}
               <button onClick={close} className="ml-auto grid h-8 w-8 place-items-center rounded-full border border-white/25 text-sm font-black transition hover:bg-white/10">✕</button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-white/10 bg-black/25 p-2 [scrollbar-width:thin]">
@@ -468,13 +477,13 @@ export default function BrHud({ game, hud }: { game: Game; hud: HudState }) {
           <div className="h-3.5 overflow-hidden rounded-md border border-white/30 bg-black/60"><div className="h-full" style={{ width: `${(br.boss.hp / br.boss.maxHp) * 100}%`, background: 'linear-gradient(180deg,#ffa05a,#c2410c)', boxShadow: '0 0 12px rgba(255,120,40,.7)' }} /></div>
         </div>
       )}
-      {br.dodge && <div className="absolute left-1/2 top-[8%] -translate-x-1/2 rounded-xl border border-red-300 bg-black/70 px-4 py-1 text-center text-sm font-black tracking-widest text-red-200">🏐 DODGEBALL · {Math.max(0, 40 - br.dodge.t).toFixed(0)}s · {'♥'.repeat(br.dodge.lives)}{'♡'.repeat(3 - br.dodge.lives)}</div>}
+      {br.dodge && <div className="absolute left-1/2 top-[8%] -translate-x-1/2 rounded-xl border border-red-300 bg-black/70 px-4 py-1 text-center text-sm font-black tracking-widest text-red-200">DODGEBALL · {Math.max(0, 40 - br.dodge.t).toFixed(0)}s · {'♥'.repeat(br.dodge.lives)}{'♡'.repeat(3 - br.dodge.lives)}</div>}
       {br.casting && <div className="absolute left-1/2 top-[56%] w-52 -translate-x-1/2 text-center"><div className="text-xs font-black tracking-widest [text-shadow:0_2px_3px_#000]">{br.casting.name.toUpperCase()}</div><div className="mt-0.5 h-2 overflow-hidden rounded-full border border-white/40 bg-black/60"><div className="h-full bg-fuchsia-300" style={{ width: `${Math.min(100, (br.casting.t / br.casting.max) * 100)}%` }} /></div></div>}
       {br.prompt && <div className="absolute left-1/2 top-[66%] -translate-x-1/2 animate-pulse rounded-xl border border-yellow-300/70 bg-black/70 px-4 py-1.5 text-sm font-black tracking-wide backdrop-blur">{touch ? '👆 Tap INTERACT' : <span className="mr-1.5 rounded bg-yellow-300 px-1.5 text-black">{br.prompt.key}</span>} {br.prompt.text}</div>}
       {br.effects.length > 0 && <div className={`absolute flex max-w-[60vw] flex-wrap gap-1 ${touch ? 'left-2 top-[110px]' : 'bottom-[218px] left-4'}`}>{br.effects.map((e) => <div key={e.name} className="relative overflow-hidden rounded-md border border-white/20 bg-black/65 px-1.5 py-0.5 text-[10px] font-black backdrop-blur" style={{ color: e.color }}><div className="absolute inset-y-0 left-0 opacity-25" style={{ width: `${Math.min(100, (e.t / e.max) * 100)}%`, background: e.color }} /><span className="relative">{e.name} {Math.ceil(e.t)}s</span></div>)}</div>}
       {br.trade && (
         <div className="pointer-events-auto absolute bottom-[34%] left-2 w-[min(300px,70vw)] rounded-xl border border-emerald-300/70 bg-black/80 p-2.5 text-xs backdrop-blur sm:left-4">
-          <div className="font-black text-emerald-300">🤝 TRADE OFFER · {br.trade.name}</div>
+          <div className="font-black text-emerald-300">TRADE OFFER · {br.trade.name}</div>
           <div className="mt-0.5 text-white/80">Gives <b style={{ color: RANK_COLOR[CARDS[br.trade.give].rank] }}>{CARDS[br.trade.give].name}</b> for your <b style={{ color: RANK_COLOR[CARDS[br.trade.want].rank] }}>{CARDS[br.trade.want].name}</b></div>
           <div className="mt-1.5 flex gap-1.5"><button onClick={() => game.br?.acceptTrade()} className="flex-1 rounded-lg bg-emerald-400 py-1 font-black text-black">ACCEPT</button><button onClick={() => game.br?.declineTrade()} className="flex-1 rounded-lg border border-white/30 py-1 font-black">DECLINE</button></div>
         </div>
