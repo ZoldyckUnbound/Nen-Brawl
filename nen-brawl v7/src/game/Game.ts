@@ -1372,6 +1372,21 @@ export class Game {
     this.floater(new THREE.Vector3(f.pos.x, f.pos.y + 4.4, f.pos.z), `+${Math.round(amt)} 🛡`, '#7ad0ff', 20);
     this.fx.ring(f.pos, 0x7ad0ff, 1, 5, 0.5);
   }
+  /** Angel's Breath blessing: permanent for the whole game after use (max 3 copies, per HxH). */
+  grantAngelBlessing(f: Fighter) {
+    if (f.st.angelBless) return;
+    f.st.angelBless = 1;
+    // 100% HP as shield (overheal) – expand shield cap and fill
+    const ov = f.maxHp;
+    f.st.shMax = (f.st.shMax ?? 100) + ov;
+    f.st.shield = Math.min(f.st.shMax, (f.st.shield ?? 0) + ov);
+    // full heal + shield is the core "overheal" fantasy
+    this.heal(f, f.maxHp);
+    this.floater(new THREE.Vector3(f.pos.x, f.pos.y + 4.6, f.pos.z), `+${Math.round(ov)} 🛡 OVERHEAL`, '#ffd0ff', 22);
+    this.popup(f, "ANGEL'S BLESSING!", '#ffd0ff', 28);
+    this.fx.pillar(f.pos, 0xffd0ff, 3, 60, 1.2);
+    this.fx.ring(f.pos, 0xffffff, 1, 12, 0.9);
+  }
   /** Ten, held: draw your aura inward and knit the body back together (5.4 %/s, drains Nen, and you move slowly) */
   startHeal(f: Fighter) {
     if (true) return false; // healing is now a passive – see healStep
@@ -1408,7 +1423,8 @@ export class Game {
       const ooc = (f.st.hurtT ?? 0) <= 0;
       f.st.regenRamp = ooc ? Math.min(1, (f.st.regenRamp ?? 0) + dt / 4) : Math.max(0, (f.st.regenRamp ?? 0) - dt * 2);
       if (f.hp < f.maxHp) {
-        const rate = 0.004 + f.st.regenRamp * 0.026;
+        const angelMult = f.st.angelBless ? 1.35 : 1; // Angel's Breath: +35% healing rate
+        const rate = (0.004 + f.st.regenRamp * 0.026) * angelMult;
         this.heal(f, f.maxHp * rate * dt, true);
         if (f.isPlayer && f.st.regenRamp > 0.85 && Math.random() < dt * 5) this.fx.aura(f.pos, 0x7dffa0, 1, 2.4, 0.9);
       }
@@ -1417,6 +1433,29 @@ export class Game {
     if (false) {
     }
     if ((f.st.lrHealT ?? 0) > 0) this.heal(f, f.maxHp * 0.072 * dt, true);
+    // Angel's Breath curse: attacker stacks 2% slow + defense-down per hit, capped 30% globally, decays after 8s
+    const stacks = f.st.angelStacks ?? 0;
+    if (stacks > 0) {
+      const atkBless = f.st.angelBless ? 1 : 0;
+      // holders are immune to their own curse type – if blessed, they never keep stacks (safety)
+      if (atkBless) { f.st.angelStacks = 0; f.st.angelDebuffT = 0; }
+      else {
+        const grace = f.st.angelDebuffT ?? 0;
+        if (grace <= 0) {
+          // decay: ~4 stacks/sec so full 15 stacks gone in ~3.8s after grace
+          f.st.angelStacks = Math.max(0, stacks - dt * 4);
+          if ((f.st.angelStacks ?? 0) < 0.5) { f.st.angelStacks = 0; f.st.angelDebuffT = 0; }
+        }
+        const s = Math.floor(f.st.angelStacks ?? 0);
+        if (s > 0) {
+          const slow = Math.min(0.30, s * 0.02);
+          // keep a persistent slow while cursed (refreshed each tick)
+          f.slow = Math.max(f.slow, 0.25);
+          f.slowMul = Math.min(f.slowMul, 1 - slow);
+          if (f.isPlayer && Math.random() < dt * 2) this.fx.aura(f.pos, 0x9a7dff, 0.8, 2.2, 0.7);
+        }
+      }
+    }
   }
   applySlow(f: Fighter, t: number, mul: number) {
     f.slow = Math.max(f.slow, t);
@@ -1674,6 +1713,13 @@ export class Game {
     dx /= l;
     dz /= l;
     const god = f.form === 'god';
+    // Building check: you cannot dash while inside a building interior (door is the only way out on foot).
+    if (this.isIndoors(f)) {
+      if (f.isPlayer) this.popup(f, 'BLOCKED INDOORS', '#ff8a4a', 14);
+      return;
+    }
+    // Exhaust weakness: dash cooldown 5×, handled here so Gon's 20s broken body feels oppressive
+    const exhaustMul = f.form === 'exhaust' ? 5 : 1;
     // Recovery is deliberate: a dash is an escape, not a movement key. ±50 % on the old tuning, and the
     // cooldown now scales with where it is used – AI dashes are noticeably more frequent than a player's
     // (they pay for it in hit points, not in cooldown). `f.dashMax` is still the *duration* used by the HUD.
@@ -1681,12 +1727,7 @@ export class Game {
     const dashCost = f.dashMax * (f.isPlayer ? DASH_COST : 6.6);
     if (f.def && f.energy < dashCost) return;
     if (f.def) f.energy = Math.max(0, f.energy - dashCost);
-    f.dashCd = f.dashMax * (f.isPlayer ? DASH_CD_MUL : 1);
-    // Building check: you cannot dash while inside a building interior (door is the only way out on foot).
-    if (this.isIndoors(f)) {
-      if (f.isPlayer) this.popup(f, 'BLOCKED INDOORS', '#ff8a4a', 14);
-      return;
-    }
+    f.dashCd = f.dashMax * (f.isPlayer ? DASH_CD_MUL : 1) * exhaustMul;
     const T = god ? 0.2 : 0.17;
     const sp = (god ? 52 : 34) * DASH_DIST_MUL;
     f.invuln = Math.max(f.invuln, 0.26);
@@ -1770,6 +1811,11 @@ export class Game {
     }
         if (att !== vic && vic.def?.evade?.(this, vic, att, amt, o)) return false;
     let a = amt * att.dmgMult * att.buffDmg * (att.def?.dmgBonus?.(att) ?? 1) * (o.mult ? o.mult(vic) : 1) * vic.dmgTaken;
+    // Angel's Breath curse: cursed victims take +2% per stack (capped 30%)
+    if ((vic.st.angelStacks ?? 0) > 0) {
+      const s = Math.floor(vic.st.angelStacks);
+      if (s > 0) a = Math.max(1, Math.round(a * (1 + Math.min(0.30, s * 0.02))));
+    }
     if ((vic.st.vulnT ?? 0) > 0) a *= 1.12;
     let crit = false;
     if (!o.noCrit && !o.dot && Math.random() < 0.08) {
@@ -1788,6 +1834,16 @@ export class Game {
     vic.hp = Math.max(0, vic.hp - a);
     if (!o.dot) vic.st.hurtT = 5;
     if (att !== vic) this.br?.noteHit(att, vic);
+    // Angel's Breath: striking a blessed holder curses the attacker (2% per hit →30%, 8s grace, global cap, blessed holders immune)
+    if (!o.dot && !o.reflected && att !== vic && (vic.st.angelBless ?? 0) && !(att.st.angelBless ?? 0)) {
+      const cur = att.st.angelStacks ?? 0;
+      if (cur < 15) {
+        att.st.angelStacks = Math.min(15, cur + 1);
+        const ns = Math.floor(att.st.angelStacks);
+        if (ns >= 15 || ns % 5 === 0) this.floater(new THREE.Vector3(att.pos.x, att.pos.y + 4.8, att.pos.z), `CURSED ${ns * 2}%`, '#caa0ff', 18);
+      }
+      att.st.angelDebuffT = 8;
+    }
     if (att !== vic && att.def && !o.dot && a > 0) this.heal(att, a * 0.02, true);
     if (!o.dot && !o.reflected && att !== vic && (vic.st.reflectT ?? 0) > 0 && a > 0) this.damage(vic, att, Math.max(1, a * 0.35), { noCrit: true, noMeter: true, reflected: true, color: 0x9fe8ff });
     // Resolve: the first time you fall below 22 % HP your aura surges back on its own
@@ -2184,7 +2240,7 @@ export class Game {
     if (ai.jumpT <= 0 && f.onGround && f.stun <= 0) {
       ai.jumpT = rand(2.5, 6);
       if (Math.random() < 0.5) {
-        f.vy = JUMP_V * 0.85;
+        f.vy = JUMP_V * 0.85 * (f.form === 'exhaust' ? 0.25 : 1);
         f.onGround = false;
       }
     }
@@ -2253,10 +2309,10 @@ export class Game {
       else if (p.charging) p.targetYaw = this.pAim.yaw;
       else if (l > 0) p.targetYaw = Math.atan2(dx, dz);
     }
-    // jump: buffered + coyote + variable height
+    // jump: buffered + coyote + variable height (exhaust = 25% jump height)
     p.jumpHeld = this.keys.has('Space') || this.touchJumpHeld;
     if (p.jumpBuf > 0 && (p.onGround || p.coyote > 0) && p.lock <= 0 && p.stun <= 0) {
-            p.vy = JUMP_V;
+            p.vy = JUMP_V * (p.form === 'exhaust' ? 0.25 : 1);
       p.st.manualJump = 1;
       p.st.jumpHold = 0;
       p.onGround = false;

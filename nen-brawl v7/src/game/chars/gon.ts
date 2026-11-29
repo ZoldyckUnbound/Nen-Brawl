@@ -316,7 +316,7 @@ const NORMAL: SkillDef[] = [
   {
     key: 'V', name: 'Adult Gon: Restriction & Covenant', cost: 0, cd: 55, ai: [0, 30],
     can: (_g, c) => !c.form && c.meter >= 99,
-    desc: 'COVENANT (needs a FULL Nen meter): trade your future for the adult form — far more speed, reach and power. No timer: it burns Nen until you run dry, and every blow you land or take refills the meter. When it ends you are broken for 30 seconds.',
+    desc: 'COVENANT (needs a FULL Nen meter): trade your future for the adult form — far more speed, reach and power. No timer: it burns Nen until you run dry, and every blow you land or take refills the meter. When it ends you are broken for 20 seconds.',
     cast: (g, c) => adultTransform(g, c),
   },
   {
@@ -370,7 +370,7 @@ export const GON: CharDef = {
   kind: 'gon', name: 'Gon', title: 'GON FREECSS', typ: 'Enhancement · Heavy brawler', color: GRN, css: '#8dff6a', hp: 440, speed: 10.2,
   blurb: 'Burst and close-to-mid range. Builds Nen from every exchange to power up Jajanken, then sacrifices his future for Adult Gon.',
   meter: { name: 'NEN', color: '#6dff5a', start: 0, max: 100 },
-  passive: { name: 'Enhancement Awakening', desc: 'Jajanken never spends Nen. Every strike and every wound builds the NEN meter; at a full meter the fist is at its absolute ceiling. A full meter also unlocks the covenant: Adult Gon. In that form the meter is burnt continuously, but both dealing and receiving damage refill it. When the aura runs dry he is broken (slow, fragile, weaker) for 30 seconds.' },
+  passive: { name: 'Enhancement Awakening', desc: 'Jajanken never spends Nen. Every strike and every wound builds the NEN meter; at a full meter the fist is at its absolute ceiling. A full meter also unlocks the covenant: Adult Gon. In that form the meter is burnt continuously, but both dealing and receiving damage refill it. When the aura runs dry he is broken (slow, fragile, weaker) for 20 seconds.' },
   gainHit: 0.62, gainHurt: 0.4,
   holdForm: true, formGain: 1.35,
   skills: NORMAL, formSkills: ADULT, m1: M1_NORMAL, m1Air: M1_AIR, m1Form: M1_ADULT, m1Mode: 'charge', m1Range: 4.2,
@@ -402,15 +402,15 @@ export const GON: CharDef = {
   },
   onFormEnd(g, c, was) {
     if (was === 'adult') {
-      g.setForm(c, 'exhaust', 30);
-      c.speedMult = 0.6;
+      g.setForm(c, 'exhaust', 20);
+      c.speedMult = 0.5; // 50% speed
       c.rangeMult = 0.9;
       c.atkSpeed = 0.82;
       c.dmgTaken = 1.35;
-      c.buffDmg = 0.78;
+      c.buffDmg = 0.7; // 70% damage output
       c.meter = 0;
-      g.banner('THE BILL COMES DUE', 'Adult Gon collapses — his body is broken for 30 seconds. Survive.', 4);
-      g.popup(c, 'BROKEN BODY · 30s', '#ff8a8a', 26);
+      g.banner('THE BILL COMES DUE', 'Adult Gon collapses — his body is broken for 20 seconds. Survive.', 4);
+      g.popup(c, 'BROKEN BODY · 20s', '#ff8a8a', 26);
       g.flash('#3a0a0a', 0.4);
       sfx('thunder');
     }

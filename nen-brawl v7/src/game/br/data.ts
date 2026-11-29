@@ -86,7 +86,7 @@ const PASS: PassRow[] = [
   [11, '⚖️', 'Trade shops pay 15% more.', { shop: 0.15 }],
   [12, '📚', '+25% XP from every source.', { xp: 0.25 }],
   [13, '🏦', '+30% Jenny from everything.', { jenny: 0.3 }],
-  [17, '😇', 'If you or a teammate within 40m would fall, the holder spends this card and the fallen rises with 60% HP.', { revive: 0.6 }],
+  [17, '😇', "Angel's Breath: if you or a teammate within 40m would fall, spent to revive with 60% HP. Using it grants a permanent blessing (entire game, max 3 in world): +100% HP as shield, +35% healing rate, and attackers who strike you gain a stacking curse — 2% slow & defense-down per hit, capped at 30% globally, decays after 8s without hitting a blessed target. Holders are immune to each other's curse.", { revive: 0.6 }],
   [27, '🎟️', 'VIP prices: shops are 30% cheaper.', { shop: 0.3 }],
   [29, '🧾', 'Shops 10% cheaper.', { shop: 0.1 }],
   [30, '🛋️', 'People owe you favors: shops 20% cheaper.', { shop: 0.2 }],

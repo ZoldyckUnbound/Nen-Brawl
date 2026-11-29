@@ -1034,6 +1034,15 @@ export class BR {
       b.revealT = Math.max(0, b.revealT - dt); b.hideT = Math.max(0, b.hideT - dt); b.spellT -= dt; b.chatT -= dt; m.coolT -= dt; m.pactT -= dt; m.fleeT -= dt;
       m.mood = Math.max(0, m.mood - dt * 0.01);
       if (b.f) { b.x = b.f.pos.x; b.z = b.f.pos.z; b.hp = b.f.hp; }
+      // Angel's Breath: bots claim blessing when safe (permanent, max 3 world copies via card limit)
+      if (b.inv.includes('s017') && !((b as any).angelBless) && !(b.f?.st.angelBless) && b.state !== 'fight' && b.state !== 'flee' && Math.random() < 0.11) {
+        b.inv.splice(b.inv.indexOf('s017'), 1);
+        (b as any).angelBless = 1;
+        if (b.f) g.grantAngelBlessing(b.f);
+        if (b.f && Math.hypot(b.x - g.player.pos.x, b.z - g.player.pos.z) < 140) this.toast(`${b.name} was blessed by the Archangel!`, '#ffd0ff');
+      }
+      // also handle abstract cursed decay timer mirror (fighters handle their own, but keep abstract shield)
+      if ((b as any).angelBless && b.f && !b.f.st.angelBless) b.f.st.angelBless = 1;
       b.stateT -= dt;
       if (m.pact >= 0 && (m.pactT <= 0 || !this.bots[m.pact]?.alive)) m.pact = -1;
       if (b.state === 'flee') { if (m.fleeT <= 0) { b.state = 'work'; b.work = 'camp'; b.stateT = rand(8, 25); b.goal = null; } continue; }
@@ -1219,7 +1228,10 @@ export class BR {
       const id = holder.inv.includes('s017') ? 's017' : 's093';
       holder.inv.splice(holder.inv.indexOf(id), 1);
       b.hp = b.maxHp * (id === 's017' ? 0.6 : 0.3);
-      if (b.f) { b.f.dead = false; b.f.hp = b.hp; b.f.invuln = 2; this.g.popup(b.f, id === 's017' ? "ANGEL'S BREATH!" : 'BOOK OF LIFE!', '#ffe066', 22); this.g.fx.pillar(b.f.pos, 0xffe066, 2, 40, 1); }
+      if (b.f) { b.f.dead = false; b.f.hp = b.hp; b.f.invuln = 2; this.g.popup(b.f, id === 's017' ? "ANGEL'S BREATH!" : 'BOOK OF LIFE!', '#ffe066', 22); this.g.fx.pillar(b.f.pos, 0xffe066, 2, 40, 1); if (id === 's017') this.g.grantAngelBlessing(b.f); }
+      else if (id === 's017') { // bot had no fighter object yet but still earns blessing via team record
+        (b as any).angelBless = 1;
+      }
       return;
     }
     b.alive = false; b.state = 'dead';
@@ -1276,6 +1288,7 @@ export class BR {
     f.dmgMult = 1 + 0.05 * (b.level - 1);
     f.st.botId = b.id;
     f.st.shield = b.shield;
+    if ((b as any).angelBless) { f.st.angelBless = 1; f.st.shMax = (f.st.shMax ?? 100) + f.maxHp; }
     const ai = g.makeAI('rival', f);
     ai.type = 'bot'; ai.active = true; ai.tempo = 0.85 + 0.55 * b.pers.skill; ai.aggr = 0.3 + 0.6 * b.pers.aggr; ai.dodge = 0.18 + 0.5 * b.pers.skill;
     f.ai = ai;
@@ -1296,6 +1309,7 @@ export class BR {
     const f = b.f;
     if (!f) return;
     b.x = f.pos.x; b.z = f.pos.z; b.hp = Math.max(1, f.hp); b.shield = f.st.shield ?? 0;
+    if (f.st.angelBless) (b as any).angelBless = 1;
     this.g.removeFighter(f);
     this.g.fighters = this.g.fighters.filter((x) => x !== f);
     b.f = null;
@@ -2152,6 +2166,7 @@ export class BR {
       if (!id) return false;
       v.hp = v.maxHp * (id === 's017' ? 0.6 : 0.3); v.invuln = 2.5; v.stun = 0;
       g.popup(v, id === 's017' ? "ANGEL'S BREATH!" : 'BOOK OF LIFE!', '#ffe066', 28); g.fx.pillar(v.pos, 0xffe066, 3, 50, 1.2); g.fx.ring(v.pos, 0xffffff, 1, 10, 0.8); sfx('level'); g.flash('#ffe066', 0.35);
+      if (id === 's017') g.grantAngelBlessing(v);
       return true;
     }
     return false;
@@ -2230,6 +2245,12 @@ export class BR {
     const c = CARDS[id];
     if (!c || !this.has(id) || p.dead || this.over) return;
     if (this.useCd > 0 || this.casting) return;
+    // Angel's Breath: allow manual use to claim its permanent blessing even though it's tracked as passive
+    if (c.id === 's017') {
+      if (p.st.angelBless) { this.toast('The Archangel has already blessed you.', '#ffddff'); return; }
+      this.useCd = 0.6; this.removeCard(id); this.cardRelease(c, 'GAIN!'); this.g.grantAngelBlessing(p);
+      this.toast("Angel's Breath consumed — blessing is permanent!", '#ffd0ff'); return;
+    }
     if (c.type === 'passive') { this.toast(`${c.name} is passive — it works while in your binder.`, '#cccccc'); return; }
     if (c.type === 'collect') { this.toast(`${c.name} is a collectible — sell it at a Trade Shop.`, '#cccccc'); return; }
     if (c.kind === 'spell') {
