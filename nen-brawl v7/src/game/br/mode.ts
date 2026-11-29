@@ -2229,6 +2229,56 @@ export class BR {
     g.fx.pillar(p.pos, 0xb08cff, 2.5, 60, 1.2); g.fx.ring(p.pos, 0xffffff, 1, 9, 0.8); sfx('boom');
     this.checkVisited();
   }
+  /** Return-style glowing aura beam with curvature – not instant: player flies along a high arc */
+  tpPlayerBeam(x: number, z: number, withNear = 0) {
+    const g = this.g, p = g.player;
+    const target = this.freeNear(x, z, 2.5);
+    const from = p.pos.clone();
+    const to = new THREE.Vector3(target.x, 0, target.z);
+    const dist = Math.hypot(to.x - from.x, to.z - from.z);
+    const mid = from.clone().lerp(to, 0.5);
+    // curvature height scales with distance, capped for short hops
+    const peak = 18 + Math.min(90, dist * 0.05);
+    mid.y = peak;
+    const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
+    const geo = new THREE.TubeGeometry(curve, Math.max(16, Math.min(48, Math.floor(dist / 200))), 1.1, 8, false);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xb08cff, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat2 = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mesh = new THREE.Mesh(geo, mat);
+    const inner = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.45, 6, false), mat2);
+    const grp = new THREE.Group(); grp.add(mesh, inner);
+    g.fx.group.add(grp);
+    // departure aura
+    g.fx.pillar(from, 0xb08cff, 2.2, 50, 0.9); g.fx.ring(from, 0xffffff, 1, 7, 0.6);
+    const riders: Bot[] = withNear ? this.bots.filter((b) => b.alive && Math.hypot(b.x - p.pos.x, b.z - p.pos.z) < withNear) : [];
+    const teamRiders = this.myTeam.members.filter((m) => m.f && !riders.includes(m as any));
+    // lock player during flight
+    const dur = 1.4 + Math.min(1.2, dist / 5000);
+    p.invuln = Math.max(p.invuln, dur + 0.4);
+    p.st.beamT = dur;
+    // animate via fx lifecycle (60fps, p is 0→1)
+    g.fx.custom(grp, dur, (t) => {
+      const pos = curve.getPoint(t);
+      const tangent = curve.getTangent(t).normalize();
+      p.pos.set(pos.x, pos.y, pos.z); p.vy = 0; p.onGround = false;
+      p.faceNow(Math.atan2(tangent.x, tangent.z));
+      // trailing aura
+      if (Math.random() < 0.85) g.fx.aura(pos.clone(), 0xb08cff, 1, 2.2, 0.8);
+      if (t > 0.15 && Math.random() < 0.5) g.fx.glow.emit(pos.x, pos.y, pos.z, (Math.random()-0.5)*2, (Math.random()-0.5)*2, (Math.random()-0.5)*2, 0xd8b8ff, 1, 0.5, 0.4, 0, 1, 0);
+      mat.opacity = 0.88 * (1 - t * 0.55);
+      mat2.opacity = 0.65 * (1 - t * 0.7);
+      if (t > 0.92) { grp.visible = false; }
+    }, () => { g.fx.group.remove(grp); geo.dispose(); mat.dispose(); inner.geometry.dispose(); mat2.dispose(); });
+    // arrival after beam
+    g.after(dur, null, () => {
+      p.pos.set(target.x, 0, target.z); p.vy = 0; p.onGround = true;
+      for (const b of riders) { const r = this.freeNear(target.x + rand(-6, 6), target.z + rand(-6, 6), 1.5); this.moveBot(b, r.x, r.z); }
+      for (const b of teamRiders) if (b.f) { const r = this.freeNear(target.x + rand(-4, 4), target.z + rand(-4, 4), 1.5); b.f.pos.set(r.x, 0, r.z); }
+      g.fx.pillar(p.pos, 0xb08cff, 2.5, 60, 1.2); g.fx.ring(p.pos, 0xffffff, 1, 9, 0.8); sfx('boom');
+      this.checkVisited();
+      delete p.st.beamT;
+    });
+  }
   private visitAcc = 0;
   private checkVisited() {
     const p = this.g.player;
@@ -2367,7 +2417,7 @@ export class BR {
         else { this.addCard(id); this.toast(`Stole ${CARDS[id].name} from ${b.name}`, '#ffe066'); }
         break;
       }
-      case 'return': { const t = POIS.find((x) => x.id === tgt); if (!t || !this.visited.has(t.id)) { fail('Pick a town you have visited'); break; } this.tpPlayer(t.x + rand(-10, 10), t.z + rand(-10, 10)); break; }
+      case 'return': { const t = POIS.find((x) => x.id === tgt); if (!t || !this.visited.has(t.id)) { fail('Pick a town you have visited'); break; } this.tpPlayerBeam(t.x + rand(-10, 10), t.z + rand(-10, 10)); break; }
       case 'mimic': { const sp2 = this.inv.filter((x) => x[0] === 'p' && x !== 'p1010').sort((a, z) => RANK_VALUE[this.rank(z)] - RANK_VALUE[this.rank(a)])[0]; if (!sp2) { fail('Nothing to copy'); break; } this.addCard(sp2); break; }
       case 'relegate': case 'origin': { const b = hostile(this.nearestBot(30), ''); if (!b) break; const s = poi('shiso'); const q = sp === 'origin' ? this.freeNear(s.x + rand(-10, 10), s.z + rand(-10, 10), 2) : this.freeNear(rand(-600, 600), rand(-600, 600), 3); g.fx.pillar(V(b.x, 0, b.z), col, 2, 40, 0.8); this.moveBot(b, q.x, q.z); b.goal = null; break; }
       case 'leave': {
@@ -2380,8 +2430,8 @@ export class BR {
         break;
       }
       case 'clair': { const n = this.revealNear(6, 20, 300); this.espT = 20; this.espR = 300; this.toast(`Clairvoyance reveals ${n} players`, '#e0c0ff'); break; }
-      case 'drift': { const un = POIS.filter((x) => !this.visited.has(x.id)); const t = un.length ? pick(un) : null; if (!t) { fail('You have visited every town'); break; } this.tpPlayer(t.x + rand(-10, 10), t.z + rand(-10, 10)); break; }
-      case 'collision': { const un = this.bots.filter((b) => b.alive && b.team !== 0 && !this.metSet.has(b.id)); const b = un.length ? pick(un) : null; if (!b) { fail('You have met everyone'); break; } this.tpPlayer(b.x + rand(-5, 5), b.z + rand(-5, 5)); this.metSet.add(b.id); this.toast(`You crashed next to ${b.name}!`, '#ffb070'); break; }
+      case 'drift': { const un = POIS.filter((x) => !this.visited.has(x.id)); const t = un.length ? pick(un) : null; if (!t) { fail('You have visited every town'); break; } this.tpPlayerBeam(t.x + rand(-10, 10), t.z + rand(-10, 10)); break; }
+      case 'collision': { const un = this.bots.filter((b) => b.alive && b.team !== 0 && !this.metSet.has(b.id)); const b = un.length ? pick(un) : null; if (!b) { fail('You have met everyone'); break; } this.tpPlayerBeam(b.x + rand(-5, 5), b.z + rand(-5, 5)); this.metSet.add(b.id); this.toast(`You crashed next to ${b.name}!`, '#ffb070'); break; }
       case 'levy': { let n = 0; for (const b of this.bots) { if (!b.alive || b.team === 0 || Math.hypot(b.x - p.pos.x, b.z - p.pos.z) > 20) continue; if (this.botBlocks(b)) continue; const pool = b.inv.filter((x) => x !== 's100' && x !== 's101'); if (!pool.length) continue; const id = pick(pool); b.inv.splice(b.inv.indexOf(id), 1); this.addCard(id); b.hostile = true; n++; } if (!n) this.toast('Levy found no one to tax', '#cccccc'); break; }
       case 'bridge': p.st.bridgeT = 60; break;
       case 'fake': this.makeDecoy(10); break;
@@ -2398,7 +2448,7 @@ export class BR {
         if (tgt === 'ally' || !tgt) { const fr = friends.find((m) => Math.hypot(m.x - p.pos.x, m.z - p.pos.z) > 60); dest = fr ? { x: fr.x, z: fr.z } : null; }
         else { const t = POIS.find((x) => x.id === tgt); if (t && this.visited.has(t.id)) dest = { x: t.x, z: t.z }; }
         if (!dest) { const t = POIS.filter((x) => this.visited.has(x.id)); const q = t.length ? pick(t) : poi('shiso'); dest = { x: q.x, z: q.z }; }
-        this.tpPlayer(dest.x + rand(-6, 6), dest.z + rand(-6, 6), 20);
+        this.tpPlayerBeam(dest.x + rand(-6, 6), dest.z + rand(-6, 6), 20);
         break;
       }
       case 'contact': { for (const m of this.myTeam.members) if (m.f) g.heal(m.f, m.f.maxHp * 0.25); if (this.myTeam.members.length === 0) g.heal(p, p.maxHp * 0.15); else g.heal(p, p.maxHp * 0.15, true); break; }

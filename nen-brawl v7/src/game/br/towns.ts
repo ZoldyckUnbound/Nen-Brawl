@@ -108,7 +108,8 @@ export function chimney(b: Loc, lx: number, ly: number, lz: number, h = 2.6) { b
 export type Pal = { wall: number[]; roof: number[]; trim: number; shut: number[] };
 export function cottage(c: Ctx, x: number, z: number, ry: number, pal: Pal, big = 1) {
   const b = new Loc(c, x, z, ry);
-  const w = rr(c, 7, 10) * big, d = rr(c, 7, 11) * big, h = rr(c, 3.6, 4.6);
+  const sc = 1.45; // hyper-realistic scale vs character (2011 anime)
+  const w = rr(c, 7, 10) * big * sc, d = rr(c, 7, 11) * big * sc, h = rr(c, 3.6, 4.6) * sc;
   const wall = pick(c, pal.wall), roof = pick(c, pal.roof);
   b.box(0, 0, 0, w + 0.4, 0.7, d + 0.4, 0x8a8478);
   b.box(0, 0.7, 0, w, h, d, wall);
@@ -122,7 +123,8 @@ export function cottage(c: Ctx, x: number, z: number, ry: number, pal: Pal, big 
 }
 export function timber(c: Ctx, x: number, z: number, ry: number, pal: Pal, floors = 2) {
   const b = new Loc(c, x, z, ry);
-  const w = rr(c, 9, 14), d = rr(c, 8, 12), fh = 3.4;
+  const sc = 1.45;
+  const w = rr(c, 9, 14) * sc, d = rr(c, 8, 12) * sc, fh = 3.4 * sc;
   const wall = pick(c, pal.wall), roof = pick(c, pal.roof);
   b.box(0, 0, 0, w, 1.1, d, 0x8a8478);
   let y = 1.1;
@@ -146,7 +148,8 @@ export function timber(c: Ctx, x: number, z: number, ry: number, pal: Pal, floor
 }
 export function townhouse(c: Ctx, x: number, z: number, ry: number, pal: Pal) {
   const b = new Loc(c, x, z, ry);
-  const w = rr(c, 5.4, 7.2), d = rr(c, 8, 11), fl = 3 + Math.floor(c.R() * 2), fh = 3.3, h = fl * fh;
+  const sc = 1.45;
+  const w = rr(c, 5.4, 7.2) * sc, d = rr(c, 8, 11) * sc, fl = 3 + Math.floor(c.R() * 2), fh = 3.3 * sc, h = fl * fh;
   const wall = pick(c, pal.wall), roof = pick(c, pal.roof);
   b.box(0, 0, 0, w, 0.8, d, 0x7a7468); b.box(0, 0.8, 0, w, h, d, wall);
   for (let f = 1; f < fl; f++) { b.box(0, 0.8 + f * fh - 0.15, 0, w + 0.3, 0.3, d + 0.3, pal.trim); }
@@ -162,7 +165,8 @@ export function townhouse(c: Ctx, x: number, z: number, ry: number, pal: Pal) {
 }
 export function shop(c: Ctx, x: number, z: number, ry: number, pal: Pal) {
   const b = new Loc(c, x, z, ry);
-  const w = rr(c, 8, 11), d = rr(c, 7, 9), h = 4.4, wall = pick(c, pal.wall);
+  const sc = 1.4;
+  const w = rr(c, 8, 11) * sc, d = rr(c, 7, 9) * sc, h = 4.4 * sc, wall = pick(c, pal.wall);
   b.box(0, 0, 0, w, h, d, wall); b.box(0, h, 0, w + 0.5, 0.5, d + 0.5, 0x4a3a30);
   const aw = [pick(c, [0xd23a3a, 0x3a6ad2, 0x3aa86a, 0xd2a33a]), 0xf4f0e6];
   for (let i = 0; i < 8; i++) b.box(-w / 2 + (i + 0.5) * (w / 8), 3.0 - i * 0, d / 2 + 0.9, w / 8, 0.12, 2.2, aw[i % 2]);
@@ -175,7 +179,8 @@ export function shop(c: Ctx, x: number, z: number, ry: number, pal: Pal) {
 }
 export function inn(c: Ctx, x: number, z: number, ry: number, pal: Pal) {
   const b = new Loc(c, x, z, ry);
-  const w = 16, d = 11, h = 7;
+  const sc = 1.4;
+  const w = 16 * sc, d = 11 * sc, h = 7 * sc;
   b.box(0, 0, 0, w, 1.0, d, 0x8a8478); b.box(0, 1, 0, w, h, d, pick(c, pal.wall));
   b.box(0, 1 + h * 0.5, 0, w + 0.1, 0.3, d + 0.1, 0x3a2a1c);
   b.gable(0, 1 + h, 0, w + 2, 5.2, d + 1.6, pick(c, pal.roof), true);

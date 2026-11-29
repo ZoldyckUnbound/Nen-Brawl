@@ -42,11 +42,12 @@ function stall(C: Ctx, x: number, z: number, ry: number) {
   for (let i = 0; i < 4; i++) b.sph(-1.5 + i, 1.2, 0, 0.5, 0.5, 0.5, pickR(C, [0xff5a5a, 0xffc23a, 0x7ad65a, 0xff9a3a]));
   C.circle(x, z, 2.2, 3);
 }
-function park(C: Ctx, x: number, z: number, r: number, pond = true) {
+function park(C: Ctx, x: number, z: number, r: number, pond = false) {
   const l = new Loc(C, x, z, 0);
   l.cyl(0, 0, 0, r * 2, 0.1, r * 2, 0x5aa04a);
   l.cyl(0, 0.1, 0, r * 1.2, 0.08, r * 1.2, 0x6ab45a);
-  if (pond) { l.cyl(0, 0.1, 0, r * 0.7, 0.1, r * 0.7, 0x3a90c8, 0.4); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; l.sph(Math.cos(a) * r * 0.36, 0.1, Math.sin(a) * r * 0.36, 0.7, 0.4, 0.7, 0x5a7a4a); } C.circle(x, z, r * 0.34, 0.4); }
+  if (pond) { l.cyl(0, 0.1, 0, r * 0.55, 0.1, r * 0.55, 0x3a6a52, 0.3); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; l.sph(Math.cos(a) * r * 0.32, 0.1, Math.sin(a) * r * 0.32, 0.7, 0.4, 0.7, 0x5a7a4a); } }
+  // no blue blob – parks are now green only, no artificial pond disc
   for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3, d = r * (0.62 + C.R() * 0.28); C.tree(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.9 + C.R() * 0.6, 0); }
   for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.8; bench(C, x + Math.cos(a) * r * 0.5, z + Math.sin(a) * r * 0.5, a + Math.PI / 2); }
 }
