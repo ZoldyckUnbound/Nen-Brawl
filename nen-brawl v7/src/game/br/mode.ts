@@ -1193,8 +1193,12 @@ export class BR {
       if (!b.alive || b.f || (b.state !== 'travel' && b.state !== 'zone' && b.state !== 'flee') || !b.goal) continue;
       const dx = b.goal.x - b.x, dz = b.goal.z - b.z, d = Math.hypot(dx, dz);
       const m = this.mem(b);
+      const dashing = (m.dashT ?? 0) > 0;
+      if (dashing) m.dashT = Math.max(0, (m.dashT as number) - dt);
+      else if (d > 28 && Math.random() < dt * 0.9 * (b.pers.skill * 0.5 + 0.5)) m.dashT = 0.22;
+      const dashMul = dashing ? 2.2 : 1;
       const sprint = b.state === 'flee' || b.state === 'zone' ? 1.25 : (b.pers.patience < 0.25 ? 1.2 : 1);
-      const sp = 10.6 * (0.9 + 0.25 * b.pers.skill) * sprint * dt * (b.work === 'hunt' ? 1.1 : 1);
+      const sp = 10.6 * (0.9 + 0.25 * b.pers.skill) * sprint * dashMul * dt * (b.work === 'hunt' ? 1.1 : 1);
       if (d <= sp) { b.x = b.goal.x; b.z = b.goal.z; continue; }
       let ang = Math.atan2(dz, dx);
       if (m.avoid) ang += m.avoid;
@@ -1633,7 +1637,7 @@ export class BR {
         f.moveInput.set(sx, sz); f.targetYaw = Math.atan2(sx, sz); s.want = true;
         // fast travel like a real player: bunny-hop and dash along the path
         if (sprint && d > 30 && f.onGround && f.ai.jumpT <= 0 && Math.random() < dt * 1.2) { this.hop(f, s, false); f.ai.jumpT = rand(0.5, 1.2); }
-        if (sprint && d > 45 && f.dashCd <= 0 && f.energy > 60 && f.ai.dashCd <= 0 && f.stun <= 0 && f.lock <= 0) { g.dash(f, sx, sz); f.ai.dashCd = rand(2.4, 4.0); }
+        if (sprint && d > 18 && f.dashCd <= 0 && f.energy > 28 && f.ai.dashCd <= 0 && f.stun <= 0 && f.lock <= 0) { g.dash(f, sx, sz); f.ai.dashCd = rand(1.1, 2.0); }
       }
     }
     // pick up cards walked over

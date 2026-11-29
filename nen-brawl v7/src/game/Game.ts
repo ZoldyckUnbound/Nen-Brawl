@@ -172,7 +172,8 @@ const SKILL_KEYS = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyF'];
  * dashes – they should feel like *rivals*, never like they simply out-run you.
  */
 const DASH_CD_MUL = 1.5;
-const DASH_COST = 8.2;
+const DASH_COST = 16.4; // doubled from 8.2 – dash is a commit, not a movement key (requested)
+const DASH_DIST_MUL = 1.25; // 1.25× dash distance
 const JUMP_V = 18;
 const JUMP_HOLD_MAX = 0.32;
 const JUMP_HOLD_DRAIN = 40;
@@ -1681,8 +1682,13 @@ export class Game {
     if (f.def && f.energy < dashCost) return;
     if (f.def) f.energy = Math.max(0, f.energy - dashCost);
     f.dashCd = f.dashMax * (f.isPlayer ? DASH_CD_MUL : 1);
+    // Building check: you cannot dash while inside a building interior (door is the only way out on foot).
+    if (this.isIndoors(f)) {
+      if (f.isPlayer) this.popup(f, 'BLOCKED INDOORS', '#ff8a4a', 14);
+      return;
+    }
     const T = god ? 0.2 : 0.17;
-    const sp = god ? 52 : 34;
+    const sp = (god ? 52 : 34) * DASH_DIST_MUL;
     f.invuln = Math.max(f.invuln, 0.26);
     f.st.dashI = 0.26;
     f.forced = { vx: dx * sp, vz: dz * sp, t: T, T, ease: false };
@@ -1699,6 +1705,19 @@ export class Game {
     }
     f.def?.onDash?.(this, f);
     sfx('dash');
+  }
+
+  private isIndoors(f: Fighter): boolean {
+    const cur = this.cur as unknown as { obstacles?: { flat?: number; x: number; z: number; r: number; h: number }[]; near?: (x: number, z: number) => typeof cur.obstacles };
+    const obs = cur.near ? cur.near(f.pos.x, f.pos.z) : cur.obstacles ?? [];
+    if (!obs) return false;
+    for (const o of obs as NonNullable<typeof cur.obstacles>) {
+      if (o.flat !== undefined) {
+        const d2 = (f.pos.x - o.x) ** 2 + (f.pos.z - o.z) ** 2;
+        if (d2 <= (o.r + 0.6) ** 2 && Math.abs(f.pos.y - o.flat) < 1.2) return true;
+      }
+    }
+    return false;
   }
 
   dashF(c: Fighter, dir: THREE.Vector3, dist: number, T: number) {
