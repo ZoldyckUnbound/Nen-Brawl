@@ -417,17 +417,18 @@ export function heartSculpture(c: Ctx, x: number, z: number, s = 1) {
 }
 export function shisoTree(c: Ctx, x: number, z: number) {
   const b = new Loc(c, x, z, 0);
-  // roots
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; const r = 11; b.add('cone', Math.cos(a) * r, 0, Math.sin(a) * r, 5, 16, 5, 0x5a3e24, 0, 0); const root = c.R(); void root; }
+  // roots - subtle, not oversized
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; const r = 11; b.add('cone', Math.cos(a) * r, 0, Math.sin(a) * r, 5, 16, 5, 0x5a3e24, 0, 0); }
   for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; const [px, pz] = b.w(Math.cos(a) * 12, Math.sin(a) * 12); c.add('cone', px, 0, pz, 4.4, 9, 4.4, 0, 0x4e3620); }
   b.cyl(0, 0, 0, 20, 30, 20, 0x5e4228); b.cyl(0, 30, 0, 16, 26, 16, 0x654830); b.cyl(0, 54, 0, 13, 16, 13, 0x6a4c32);
   for (let i = 0; i < 6; i++) { const a = i * 1.05; b.cyl(Math.cos(a) * 8, 38 + i * 3, Math.sin(a) * 8, 4, 22, 4, 0x5a3e24); }
-  const greens = [0x2f7a3a, 0x3a8a44, 0x2a6a38, 0x4a9a4a, 0x3a7a3a];
-  for (let i = 0; i < 34; i++) {
-    const a = c.R() * TAU, d = Math.sqrt(c.R()) * 52, y = 66 + c.R() * 30 - (d / 52) * 12;
-    b.sph(Math.cos(a) * d, y, Math.sin(a) * d, 26 + c.R() * 18, 18 + c.R() * 12, 26 + c.R() * 18, pick(c, greens));
+  // Shiso should be a Nen monument, not a dense real tree — sparse Nen crystals instead of heavy foliage
+  const crystalCols = [0x7be08a, 0xa8ffb0, 0xd0ffd8];
+  for (let i = 0; i < 14; i++) {
+    const a = c.R() * TAU, d = Math.sqrt(c.R()) * 34, y = 66 + c.R() * 24;
+    b.sph(Math.cos(a) * d, y, Math.sin(a) * d, 9 + c.R() * 6, 10 + c.R() * 6, 9 + c.R() * 6, pick(c, crystalCols), 0.6);
   }
-  for (let i = 0; i < 26; i++) { const a = c.R() * TAU, d = 10 + c.R() * 40, y = 52 + c.R() * 18; b.cyl(Math.cos(a) * d, y, Math.sin(a) * d, 0.12, 6 + c.R() * 5, 0.12, 0x6a4a2a); b.sph(Math.cos(a) * d, y - 1.4, Math.sin(a) * d, 1.4, 1.8, 1.4, pick(c, [0xffd24a, 0xff8a5a, 0xfff0a0]), 2.0); }
+  for (let i = 0; i < 16; i++) { const a = c.R() * TAU, d = 10 + c.R() * 32, y = 58 + c.R() * 14; b.cyl(Math.cos(a) * d, y, Math.sin(a) * d, 0.12, 4 + c.R() * 3, 0.12, 0x6a4a2a); b.sph(Math.cos(a) * d, y - 1.0, Math.sin(a) * d, 1.0, 1.2, 1.0, pick(c, crystalCols), 1.2); }
   c.circle(x, z, 10.5, 80);
   // plaza
   b.cyl(0, 0, 0, 120, 0.3, 120, 0xb4ae9e); b.cyl(0, 0.2, 0, 98, 0.2, 98, 0xa8a292); b.cyl(0, 0.3, 0, 60, 0.12, 60, 0x9a9488);

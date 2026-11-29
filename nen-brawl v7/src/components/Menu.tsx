@@ -130,7 +130,7 @@ export default function Menu({
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md px-1.5 py-0.5 text-[10px] font-black tracking-[0.2em] text-black" style={{ background: d.css }}>{iconOf(d.typ)} {d.typ.split(' · ')[0].toUpperCase()}</span>
               <span className="text-[10px] font-black tracking-[0.3em] text-white/45">{d.typ.split(' · ')[1]?.toUpperCase()}</span>
-              {rw && <span className="ml-auto rounded-md border border-yellow-300/70 bg-yellow-300/15 px-1.5 py-0.5 text-[10px] font-black tracking-widest text-yellow-200">⚡ REBUILT KIT</span>}
+              {rw && <span className="ml-auto rounded-md border border-yellow-300/70 bg-yellow-300/15 px-1.5 py-0.5 text-[10px] font-black tracking-widest text-yellow-200">TRA REBUILT KIT</span>}
             </div>
             <div className="mt-1 text-2xl font-black leading-tight tracking-wide sm:text-3xl" style={{ color: d.css, textShadow: `0 0 18px ${d.css}88` }}>{d.title}</div>
             <p className="mt-1 text-[12px] leading-[17px] text-white/80 sm:text-[13px] sm:leading-[18px]">{d.blurb}</p>
@@ -147,7 +147,7 @@ export default function Menu({
             </div>
             {rw && rw.notes.length > 0 && (
               <div className="rounded-lg border border-yellow-300/40 bg-yellow-300/10 p-2 text-[11px] leading-4 text-yellow-50/90">
-                <b className="text-yellow-300">⚡ KIT DESIGN</b>
+                <b className="text-yellow-300">TRA KIT DESIGN</b>
                 {rw.notes.map((n) => <div key={n}>• {n}</div>)}
               </div>
             )}

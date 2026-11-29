@@ -228,7 +228,7 @@ export function buildGreedIsland(): GreedWorld {
       for (let i = kx - 2; i <= kx + 2; i++) for (let j = kz - 2; j <= kz + 2; j++) { const a = claimGrid.get(i * 8192 + j); if (a) for (const c of a) if (Math.hypot(c.x - x, c.z - z) < c.r + r) return false; }
       const k = kx * 8192 + kz; let a = claimGrid.get(k); if (!a) claimGrid.set(k, (a = [])); a.push({ x, z, r }); return true;
     },
-    tree: (x, z, s, kind) => { const sc = s * 1.55; addItem(kind === 1 ? 'pineT' : 'oakT', x, 0, z, sc, sc, sc, R() * 6, 0xffffff); addOb(x, z, 0.45 * sc, 8 * sc); },
+    tree: (x, z, s, kind) => { const sc = s * 1.55; addItem(kind === 1 ? 'pineT' : 'oakT', x, 0, z, sc, sc, sc, R() * 6, 0xffffff); addOb(x, z, 0.62 * sc, 10 * sc); },
     geo: GEO, matL: MAT_L, matE: MAT_E, sea,
   };
   for (const p of POIS) {
@@ -394,7 +394,7 @@ export function buildGreedIsland(): GreedWorld {
       const f = T.forestAt(x, z), bd = T.badAt(x, z), warm = T.warmth(z);
       // low-frequency fields give natural groves, clearings, stands of a single species and rock outcrops instead of uniform scatter
       const grove = T.fbm(x / 46, z / 46, 61), clear = T.fbm(x / 120 + 7, z / 120, 63), stand = T.fbm(x / 210, z / 210, 65), age = T.fbm(x / 64, z / 64, 67);
-      const sz = (0.78 + age * 1.0 + r() * 0.22) * 1.45; // hyper-realistic larger trees vs character
+      const sz = (0.62 + age * 1.35 + r() * 0.38) * 1.45; // hyper-realistic larger + more varied trees vs character
       if (vr < 40 && vr > 14 && h < 14 && q < 0.5) { push('reed', x, hy, z, 0.8 + r() * 0.6); continue; }
       if (vr < 22) { if (q < 0.04) push('rock', x, hy, z, 0.5 + r() * 0.7); continue; }
       if (bd > 0.35) {
@@ -410,7 +410,7 @@ export function buildGreedIsland(): GreedWorld {
       if (slope > 0.85) { if (q < 0.22) push('boulder', x, hy, z, 0.6 + r() * 0.9); continue; }
       if (h > 215) { if (q < 0.09) push(r() < 0.3 ? 'boulder' : 'rock', x, hy, z, 0.8 + r() * 1.6); continue; }
       const outcrop = ss(0.25, 0.8, slope) * 0.6 + ss(70, 190, h) * 0.5;
-      const dens = f * ss(0.3, 0.6, grove) * (1 - 0.85 * ss(0.62, 0.78, clear));
+      const dens = f * ss(0.3, 0.6, grove) * (1 - 0.85 * ss(0.62, 0.78, clear)) * 0.80; // 1.25× average spacing
       if (q < dens * 0.97) {
         if (h > 140) push('snowpine', x, hy, z, sz);
         else if (warm < 0.45 || h > 70) push(stand < 0.6 ? 'pine' : stand < 0.82 ? 'pine' : 'birch', x, hy, z, sz);

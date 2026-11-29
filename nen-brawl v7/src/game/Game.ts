@@ -1753,9 +1753,11 @@ export class Game {
     const obs = cur.near ? cur.near(f.pos.x, f.pos.z) : cur.obstacles ?? [];
     if (!obs) return false;
     for (const o of obs as NonNullable<typeof cur.obstacles>) {
-      if (o.flat !== undefined) {
-        const d2 = (f.pos.x - o.x) ** 2 + (f.pos.z - o.z) ** 2;
-        if (d2 <= (o.r + 0.6) ** 2 && Math.abs(f.pos.y - o.flat) < 1.2) return true;
+      const d2 = (f.pos.x - o.x) ** 2 + (f.pos.z - o.z) ** 2;
+      const rad = o.r + 1.5;
+      if (d2 <= rad * rad) {
+        if (o.flat !== undefined) { if (Math.abs(f.pos.y - o.flat) < 1.4) return true; }
+        else { if (f.pos.y < o.h + 1.0 && f.pos.y > -1) return true; }
       }
     }
     return false;

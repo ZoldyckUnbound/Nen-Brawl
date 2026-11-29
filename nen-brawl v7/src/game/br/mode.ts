@@ -1457,7 +1457,7 @@ export class BR {
     if (b.spellT > 0 && !(f.hp < f.maxHp * 0.3)) return;
     const g = this.g;
     const find = (pred: (c: (typeof CARDS)[string]) => boolean) => b.inv.findIndex((id) => pred(CARDS[id]));
-    const use = (i: number) => { const id = b.inv.splice(i, 1)[0]; b.spellT = rand(10, 24); g.popup(f, '🃏 ' + CARDS[id].name, '#ffe9a0', 15); g.fx.ring(f.pos, 0xffe9a0, 1, 5, 0.5); return id; };
+    const use = (i: number) => { const id = b.inv.splice(i, 1)[0]; b.spellT = rand(10, 24); g.popup(f, 'NEN ' + CARDS[id].name, '#ffe9a0', 15); g.fx.ring(f.pos, 0xffe9a0, 1, 5, 0.5); return id; };
     if (f.hp < f.maxHp * (0.35 + 0.2 * b.pers.healAt)) { const i = find((c) => !!c.fx?.heal); if (i >= 0) { const id = use(i); const [pc] = CARDS[id].fx!.heal!; g.heal(f, f.maxHp * pc, true); return; } }
     if (inFight && f.hp < f.maxHp * 0.5) { const i = find((c) => !!c.fx?.shield || !!c.fx?.stealth || !!c.fx?.invuln); if (i >= 0) { const id = use(i); const c = CARDS[id]; if (c.fx?.shield) g.addShield(f, c.fx.shield); else f.invuln = Math.max(f.invuln, 2.5); return; } }
     if (inFight && Math.random() < 0.01 + 0.03 * b.pers.spells) { const i = find((c) => !!c.fx?.buff); if (i >= 0) { const id = use(i); const bf = CARDS[id].fx!.buff!; f.buffDmg = 1 + (bf.dmg ?? 0.15); g.later(bf.t, () => { f.buffDmg = 1; }); return; } }
@@ -2062,7 +2062,7 @@ export class BR {
     const d = this.dialog!;
     if (this.jenny < 1000) return;
     this.jenny -= 1000;
-    const sym = ['7', '7', '🍒', '🔔', '⭐', '🃏', '💎'];
+    const sym = ['7', '7', 'CH', 'BE', 'ST', 'NEN', 'DI'];
     const lk = this.luck;
     const reels = [0, 1, 2].map(() => (Math.random() < 0.03 * (1 + lk) ? '7' : pick(sym)));
     const same = reels[0] === reels[1] && reels[1] === reels[2];

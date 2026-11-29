@@ -46,7 +46,7 @@ function park(C: Ctx, x: number, z: number, r: number, pond = false) {
   const l = new Loc(C, x, z, 0);
   l.cyl(0, 0, 0, r * 2, 0.1, r * 2, 0x5aa04a);
   l.cyl(0, 0.1, 0, r * 1.2, 0.08, r * 1.2, 0x6ab45a);
-  if (pond) { l.cyl(0, 0.1, 0, r * 0.55, 0.1, r * 0.55, 0x3a6a52, 0.3); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; l.sph(Math.cos(a) * r * 0.32, 0.1, Math.sin(a) * r * 0.32, 0.7, 0.4, 0.7, 0x5a7a4a); } }
+  if (pond) { for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; l.sph(Math.cos(a) * r * 0.32, 0.3, Math.sin(a) * r * 0.32, 0.7, 0.4, 0.7, 0x5a7a4a); } }
   // no blue blob – parks are now green only, no artificial pond disc
   for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3, d = r * (0.62 + C.R() * 0.28); C.tree(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.9 + C.R() * 0.6, 0); }
   for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.8; bench(C, x + Math.cos(a) * r * 0.5, z + Math.sin(a) * r * 0.5, a + Math.PI / 2); }
@@ -109,7 +109,7 @@ function plan(C: Ctx, p: Poi, S: Style, R: number) {
     strip(C, p.x + dx * t0, p.z + dz * t0, p.x + dx * t1, p.z + dz * t1, S.roadW, S.roadCol);
     for (let t = t0 + 10; t < t1; t += 22) { for (const s of [-1, 1]) lamp(C, p.x + dx * t + nx * s * (S.roadW / 2 + 1.4), p.z + dz * t + nz * s * (S.roadW / 2 + 1.4), S.lampCol); }
     for (let t = t0 + 14; t < t1 - 8; t += 12 + C.R() * 6) for (const s of [-1, 1]) {
-      const off = S.roadW / 2 + 3.2 + 8;
+      const off = S.roadW / 2 + 3.2 + 12;
       tryLot(p.x + dx * t + nx * s * off, p.z + dz * t + nz * s * off, faceStreet(nx, nz, s));
     }
   }
@@ -123,7 +123,7 @@ function plan(C: Ctx, p: Poi, S: Style, R: number) {
     const stepA = 13 / rr;
     for (let a = C.R() * stepA; a < TAU; a += stepA * (0.95 + C.R() * 0.4)) {
       const nx = Math.cos(a), nz = Math.sin(a);
-      for (const s of [-1, 1]) { const off = rr + s * (S.roadW / 2 + 3 + 8); tryLot(p.x + nx * off, p.z + nz * off, faceStreet(nx, nz, s)); }
+      for (const s of [-1, 1]) { const off = rr + s * (S.roadW / 2 + 3 + 12); tryLot(p.x + nx * off, p.z + nz * off, faceStreet(nx, nz, s)); }
       if (Math.floor(a / stepA) % 3 === 0) lamp(C, p.x + nx * (rr + S.roadW / 2 + 1.2), p.z + nz * (rr + S.roadW / 2 + 1.2), S.lampCol);
     }
   }
@@ -155,11 +155,11 @@ function plan(C: Ctx, p: Poi, S: Style, R: number) {
 // ---------------------------------------------------------------- per style
 export function buildCity(C: Ctx, p: Poi): boolean {
   const pal = PALS[p.style] ?? PALS.village;
-  const cot = (rad = 8): Bld => ({ f: (x, z, ry) => cottage(C, x, z, ry, pal, 0.9 + C.R() * 0.3), rad });
-  const tim = (rad = 10): Bld => ({ f: (x, z, ry) => timber(C, x, z, ry, pal, 2 + Math.floor(C.R() * 2)), rad });
-  const twn = (rad = 8.4): Bld => ({ f: (x, z, ry) => townhouse(C, x, z, ry, pal), rad });
-  const shp = (rad = 9): Bld => ({ f: (x, z, ry) => shop(C, x, z, ry, pal), rad });
-  const inx = (rad = 12): Bld => ({ f: (x, z, ry) => inn(C, x, z, ry, pal), rad });
+  const cot = (rad = 11): Bld => ({ f: (x, z, ry) => cottage(C, x, z, ry, pal, 0.9 + C.R() * 0.3), rad });
+  const tim = (rad = 13): Bld => ({ f: (x, z, ry) => timber(C, x, z, ry, pal, 2 + Math.floor(C.R() * 2)), rad });
+  const twn = (rad = 11.5): Bld => ({ f: (x, z, ry) => townhouse(C, x, z, ry, pal), rad });
+  const shp = (rad = 12): Bld => ({ f: (x, z, ry) => shop(C, x, z, ry, pal), rad });
+  const inx = (rad = 15): Bld => ({ f: (x, z, ry) => inn(C, x, z, ry, pal), rad });
   const R = p.r;
   const base: Omit<Style, 'core' | 'mid' | 'outer'> = { pal, spokes: 8, rot: 0.2, plazaR: 38, rings: [0.36, 0.68], roadW: 9, roadCol: 0x8a8272, plazaCol: 0xb4ae9e, cobble: 0.8, lampCol: 0xffe29a, second: 1.1 };
   const L = new Loc(C, p.x, p.z, 0);

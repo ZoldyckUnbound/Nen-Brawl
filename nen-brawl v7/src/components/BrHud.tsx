@@ -388,7 +388,7 @@ function DialogView({ game, br }: { game: Game; br: BrHudState }) {
         {d.reels && <div className="my-2 flex justify-center gap-2">{d.reels.map((r, i) => <div key={i} className="grid h-16 w-16 place-items-center rounded-xl border-2 border-yellow-300 bg-black text-3xl font-black text-red-400 shadow-[0_0_16px_rgba(255,210,63,.5)]">{r}</div>)}</div>}
         {d.hand && (
           <div className="my-2 space-y-1 text-center text-lg font-black">
-            {(['you', 'king'] as const).map((k) => <div key={k}><span className="mr-2 text-[10px] tracking-widest text-white/50">{k.toUpperCase()}</span>{d.hand![k].map((c, i) => <span key={i} className="mx-0.5 rounded bg-white px-1 text-black" style={{ color: /[♥♦]/.test(c) ? '#d02030' : '#111' }}>{c.replace('11', 'J').replace('12', 'Q').replace('13', 'K').replace('14', 'A')}</span>)}</div>)}
+            {(['you', 'king'] as const).map((k) => <div key={k}><span className="mr-2 text-[10px] tracking-widest text-white/50">{k.toUpperCase()}</span>{d.hand![k].map((c, i) => <span key={i} className="mx-0.5 rounded bg-white px-1 text-black" style={{ color: /[<3♦]/.test(c) ? '#d02030' : '#111' }}>{c.replace('11', 'J').replace('12', 'Q').replace('13', 'K').replace('14', 'A')}</span>)}</div>)}
           </div>
         )}
         <div className="mt-2 flex max-h-[46vh] flex-col gap-1.5 overflow-y-auto">
@@ -440,17 +440,17 @@ export default function BrHud({ game, hud }: { game: Game; hud: HudState }) {
       {br.outside && (
         <>
           <div className="absolute inset-0 animate-pulse" style={{ background: 'radial-gradient(ellipse at center, transparent 35%, rgba(130,40,220,.45) 100%)' }} />
-          <div className="absolute left-1/2 top-[13%] -translate-x-1/2 rounded-full border border-fuchsia-300/70 bg-black/70 px-4 py-1 text-center text-[11px] font-black tracking-widest text-fuchsia-200 sm:text-xs">☠ NEN BARRIER · {z.dps.toFixed(1)}% HP/s · RUN TO THE SAFE ZONE ({Math.max(0, Math.round(-br.edge))}m)</div>
+          <div className="absolute left-1/2 top-[13%] -translate-x-1/2 rounded-full border border-fuchsia-300/70 bg-black/70 px-4 py-1 text-center text-[11px] font-black tracking-widest text-fuchsia-200 sm:text-xs">SKULL NEN BARRIER · {z.dps.toFixed(1)}% HP/s · RUN TO THE SAFE ZONE ({Math.max(0, Math.round(-br.edge))}m)</div>
         </>
       )}
-      {br.warn && <div className="absolute left-1/2 top-[19%] max-w-[90vw] -translate-x-1/2 animate-pulse rounded-lg border border-red-400 bg-red-950/85 px-4 py-1.5 text-center text-xs font-black tracking-wider text-red-200 sm:text-sm">⚠ {br.warn}</div>}
+      {br.warn && <div className="absolute left-1/2 top-[19%] max-w-[90vw] -translate-x-1/2 animate-pulse rounded-lg border border-red-400 bg-red-950/85 px-4 py-1.5 text-center text-xs font-black tracking-wider text-red-200 sm:text-sm">! {br.warn}</div>}
 
       {/* top-right: stats + minimap */}
       <div className={`absolute flex flex-col items-end gap-1.5 ${touch ? 'right-2 top-[54px]' : 'right-3 top-3'}`}>
         <div className="flex gap-1 text-[11px] font-black sm:text-sm">
-          <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur">⏱ {fmtT(br.time)}</div>
+          <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur">TIME {fmtT(br.time)}</div>
           <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur"><span className="text-yellow-300">{br.format === 'solo' ? br.alive : br.teams}</span><span className="text-[9px] text-white/40">{br.format === 'solo' ? '' : ' teams'}</span></div>
-          <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur">☠ <span className="text-red-300">{br.kills}</span></div>
+          <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur">SKULL <span className="text-red-300">{br.kills}</span></div>
         </div>
         <button className="nb-bezel pointer-events-auto relative overflow-hidden rounded-full" onClick={() => game.br?.toggleMap()} style={{ width: mm, height: mm }} title={br.mapLevel ? 'Open map (M)' : 'No map card'}>
           <MiniMap br={br} game={game} size={mm} />
@@ -464,7 +464,7 @@ export default function BrHud({ game, hud }: { game: Game; hud: HudState }) {
 
       {/* left: feed + allies + toasts */}
       <div className={`absolute flex w-[min(280px,44vw)] flex-col gap-0.5 ${touch ? 'left-2 top-[150px] origin-top-left scale-[0.8]' : 'left-3 top-3'}`}>
-        {br.allies.length > 0 && <div className="mb-1 space-y-0.5">{br.allies.map((a) => <div key={a.name} className="flex items-center gap-1.5 rounded-md border border-emerald-300/30 bg-black/55 px-1.5 py-0.5 text-[10px] font-black backdrop-blur"><span className="w-20 truncate text-emerald-200">{a.name}</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15"><div className="h-full bg-emerald-400" style={{ width: `${a.alive ? (a.hp / a.maxHp) * 100 : 0}%` }} /></div>{!a.alive && <span className="text-red-300">☠</span>}</div>)}</div>}
+        {br.allies.length > 0 && <div className="mb-1 space-y-0.5">{br.allies.map((a) => <div key={a.name} className="flex items-center gap-1.5 rounded-md border border-emerald-300/30 bg-black/55 px-1.5 py-0.5 text-[10px] font-black backdrop-blur"><span className="w-20 truncate text-emerald-200">{a.name}</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15"><div className="h-full bg-emerald-400" style={{ width: `${a.alive ? (a.hp / a.maxHp) * 100 : 0}%` }} /></div>{!a.alive && <span className="text-red-300">SKULL</span>}</div>)}</div>}
         {br.feed.map((f, i) => <div key={i + f.text} className="w-fit max-w-full truncate rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-bold backdrop-blur sm:text-[11px]" style={{ color: f.color }}>{f.text}</div>)}
       </div>
       <div className={`absolute flex flex-col gap-1 ${touch ? 'left-2 top-[46%]' : 'left-3 top-[34%]'}`}>
@@ -473,11 +473,11 @@ export default function BrHud({ game, hud }: { game: Game; hud: HudState }) {
 
       {br.boss && (
         <div className="absolute left-1/2 top-[8%] w-[min(520px,56vw)] -translate-x-1/2">
-          <div className="mb-0.5 flex justify-between px-1 text-xs font-black tracking-widest text-orange-200 [text-shadow:0_2px_3px_#000]"><span>☠ {br.boss.name.toUpperCase()}</span><span className="text-white/70">{Math.ceil(br.boss.hp)}/{br.boss.maxHp}</span></div>
+          <div className="mb-0.5 flex justify-between px-1 text-xs font-black tracking-widest text-orange-200 [text-shadow:0_2px_3px_#000]"><span>SKULL {br.boss.name.toUpperCase()}</span><span className="text-white/70">{Math.ceil(br.boss.hp)}/{br.boss.maxHp}</span></div>
           <div className="h-3.5 overflow-hidden rounded-md border border-white/30 bg-black/60"><div className="h-full" style={{ width: `${(br.boss.hp / br.boss.maxHp) * 100}%`, background: 'linear-gradient(180deg,#ffa05a,#c2410c)', boxShadow: '0 0 12px rgba(255,120,40,.7)' }} /></div>
         </div>
       )}
-      {br.dodge && <div className="absolute left-1/2 top-[8%] -translate-x-1/2 rounded-xl border border-red-300 bg-black/70 px-4 py-1 text-center text-sm font-black tracking-widest text-red-200">DODGEBALL · {Math.max(0, 40 - br.dodge.t).toFixed(0)}s · {'♥'.repeat(br.dodge.lives)}{'♡'.repeat(3 - br.dodge.lives)}</div>}
+      {br.dodge && <div className="absolute left-1/2 top-[8%] -translate-x-1/2 rounded-xl border border-red-300 bg-black/70 px-4 py-1 text-center text-sm font-black tracking-widest text-red-200">DODGEBALL · {Math.max(0, 40 - br.dodge.t).toFixed(0)}s · {'<3'.repeat(br.dodge.lives)}{'< >'.repeat(3 - br.dodge.lives)}</div>}
       {br.casting && <div className="absolute left-1/2 top-[56%] w-52 -translate-x-1/2 text-center"><div className="text-xs font-black tracking-widest [text-shadow:0_2px_3px_#000]">{br.casting.name.toUpperCase()}</div><div className="mt-0.5 h-2 overflow-hidden rounded-full border border-white/40 bg-black/60"><div className="h-full bg-fuchsia-300" style={{ width: `${Math.min(100, (br.casting.t / br.casting.max) * 100)}%` }} /></div></div>}
       {br.prompt && <div className="absolute left-1/2 top-[66%] -translate-x-1/2 animate-pulse rounded-xl border border-yellow-300/70 bg-black/70 px-4 py-1.5 text-sm font-black tracking-wide backdrop-blur">{touch ? '👆 Tap INTERACT' : <span className="mr-1.5 rounded bg-yellow-300 px-1.5 text-black">{br.prompt.key}</span>} {br.prompt.text}</div>}
       {br.effects.length > 0 && <div className={`absolute flex max-w-[60vw] flex-wrap gap-1 ${touch ? 'left-2 top-[110px]' : 'bottom-[218px] left-4'}`}>{br.effects.map((e) => <div key={e.name} className="relative overflow-hidden rounded-md border border-white/20 bg-black/65 px-1.5 py-0.5 text-[10px] font-black backdrop-blur" style={{ color: e.color }}><div className="absolute inset-y-0 left-0 opacity-25" style={{ width: `${Math.min(100, (e.t / e.max) * 100)}%`, background: e.color }} /><span className="relative">{e.name} {Math.ceil(e.t)}s</span></div>)}</div>}
