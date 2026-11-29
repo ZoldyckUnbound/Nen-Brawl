@@ -3,6 +3,7 @@ import type { Game, HudState } from '../game/Game';
 import { CARDS, RANK_COLOR, RANK_NAME, POIS, DUNGEONS } from '../game/br/data';
 import { explored, EXPLORED_CELL } from '../game/br/explore';
 import type { BrHudState } from '../game/br/mode';
+import { getNenIcon } from '../utils/nenIcons';
 
 const fmtT = (s: number) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 const MARK: Record<string, string> = { ally: '#7dff9a', enemy: '#ff5a5a', trace: '#ff2a2a', beacon: '#ffd24a', drop: '#ffd24a', boss: '#ff6a3a', npc: '#6ad0ff', chest: '#ffd24a', loot: '#ffffff', site: '#ffb35a' };
@@ -113,8 +114,8 @@ function MiniMap({ br, game, size }: { br: BrHudState; game: Game; size: number 
     if (lvl < 2) fogFilter(ctx, X, Y, k, W);
     drawZone(ctx, br, X, Y, k, S, S, 2);
     if (lvl >= 2) {
-      ctx.font = '9px system-ui'; ctx.textAlign = 'center';
-      for (const p of POIS) { if (Math.hypot(p.x - v.cx, p.z - v.cz) > v.scale * 0.8) continue; const x = X(p.x), y = Y(p.z); if (x < 0 || y < 0 || x > S || y > S) continue; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(p.icon, x, y + 3.2); }
+      ctx.font = '800 7px system-ui'; ctx.textAlign = 'center';
+      for (const p of POIS) { if (Math.hypot(p.x - v.cx, p.z - v.cz) > v.scale * 0.8) continue; const x = X(p.x), y = Y(p.z); if (x < 0 || y < 0 || x > S || y > S) continue; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#fff'; ctx.strokeStyle = p.color; ctx.lineWidth = 1.2; ctx.stroke(); const abbr = p.name.slice(0,2).toUpperCase(); ctx.fillText(abbr, x, y + 2.6); }
     }
     drawMarks(ctx, br, X, Y, S, S, false, lvl >= 2);
     // you, always centred when not dragged
@@ -190,14 +191,14 @@ function MapView({ br, game }: { br: BrHudState; game: Game }) {
       drawZone(ctx, b, X, Y, k, w, h, 3);
       if (detailed) {
         ctx.textAlign = 'center';
-        for (const d of DUNGEONS) { const x = X(d.x), y = Y(d.z); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.2832); ctx.fill(); ctx.strokeStyle = d.color; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '12px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText('⛏', x, y + 4.5); if (s.scale < 90) { ctx.font = 'bold 11px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(d.name, x, y + 24); ctx.fillStyle = d.color; ctx.fillText(d.name, x, y + 24); } }
+        for (const d of DUNGEONS) { const x = X(d.x), y = Y(d.z); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.2832); ctx.fill(); ctx.strokeStyle = d.color; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '800 8px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign='center'; ctx.fillText('◆', x, y + 3.2); if (s.scale < 90) { ctx.font = 'bold 11px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(d.name, x, y + 24); ctx.fillStyle = d.color; ctx.fillText(d.name, x, y + 24); } }
         for (const p of POIS) {
           const x = X(p.x), y = Y(p.z);
           if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue;
           const showName = p.tier >= 2 || s.scale < 70, big = p.tier >= 2;
           const R = Math.max(big ? 11 : 8, (p.r * k) * 0.5);
           ctx.fillStyle = 'rgba(12,10,20,.62)'; ctx.beginPath(); ctx.arc(x, y, Math.min(R, 160), 0, 6.2832); ctx.fill(); ctx.strokeStyle = p.color; ctx.lineWidth = big ? 2.5 : 1.8; ctx.stroke();
-          ctx.font = `${big ? 15 : 12}px system-ui`; ctx.fillStyle = '#fff'; ctx.fillText(p.icon, x, y + (big ? 5.5 : 4.4));
+          const abbr = p.name.slice(0,2).toUpperCase(); ctx.font = `900 ${big ? 10 : 8}px system-ui`; ctx.fillStyle = '#fff'; ctx.textAlign='center'; ctx.fillText(abbr, x, y + (big ? 3.2 : 2.6));
           if (showName) { ctx.font = `bold ${big ? 13 : 11}px system-ui`; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; const ty = y + Math.min(R, 160) + 15; ctx.strokeText(p.name, x, ty); ctx.fillStyle = '#fff'; ctx.fillText(p.name, x, ty); if (s.scale < 28) { ctx.font = '10px system-ui'; ctx.fillStyle = '#d8d0b8'; ctx.lineWidth = 3; ctx.strokeText(p.sub, x, ty + 13); ctx.fillText(p.sub, x, ty + 13); } }
         }
       } else {
@@ -256,12 +257,15 @@ function CardTile({ id, n = 1, sel, onClick, empty, no, compact }: { id?: string
   const c = id ? CARDS[id] : null;
   if (!c || empty) return <div className="grid aspect-[5/7] place-items-center rounded-md border border-dashed border-white/12 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,.05),rgba(0,0,0,.25))] text-[10px] font-black tracking-widest text-white/20">{String(no ?? 0).padStart(3, '0')}</div>;
   const col = RANK_COLOR[c.rank];
+  const iconUrl = (() => { try { return getNenIcon(c); } catch { return ''; } })();
   return (
     <button onClick={onClick} className="nb-card group relative aspect-[5/7] overflow-hidden rounded-md border-2 text-center transition duration-150 hover:-translate-y-1 hover:scale-[1.04]" style={{ borderColor: col, background: `radial-gradient(circle at 50% 36%, ${col}77, #120d1e 70%)`, boxShadow: sel ? `0 0 18px ${col}, inset 0 0 12px ${col}66` : `0 2px 6px #0008, 0 0 6px ${col}44` }}>
       <div className="nb-holo absolute inset-0" />
       <div className="absolute left-0.5 top-0.5 z-10 rounded-sm px-1 text-[8px] font-black leading-3 text-black" style={{ background: col }}>{c.rank}</div>
       {n > 1 && <div className="absolute right-0.5 top-0.5 z-10 rounded-sm bg-black/75 px-1 text-[8px] font-black leading-3">×{n}</div>}
-      <div className={`relative pt-3 ${compact ? 'text-[20px] leading-6' : 'text-[26px] leading-8'} drop-shadow-[0_2px_4px_rgba(0,0,0,.7)]`}>{c.icon}</div>
+      <div className={`relative mx-auto mt-1 flex items-center justify-center ${compact ? 'h-[56px] w-[56px]' : 'h-[72px] w-[72px]'} overflow-hidden rounded-[10px] border border-white/10 bg-black/25 shadow-[inset_0_0_12px_rgba(0,0,0,.6)]`}>
+        {iconUrl ? <img src={iconUrl} alt={c.name} className="h-full w-full object-cover" loading="lazy" decoding="async" draggable={false} /> : <span className={`${compact ? 'text-[20px]' : 'text-[26px]'} drop-shadow-[0_2px_4px_rgba(0,0,0,.7)]`}>{c.icon}</span>}
+      </div>
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-black/10 px-0.5 pb-0.5 pt-2 text-[8px] font-extrabold leading-[9px] text-white/95 sm:text-[9px] sm:leading-[10px]">{c.name}</div>
     </button>
   );

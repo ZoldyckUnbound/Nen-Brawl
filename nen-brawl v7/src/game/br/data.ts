@@ -184,7 +184,8 @@ const TIER_W: number[][] = [
   [0, 0.2, 1.5, 4, 7, 13, 20, 26, 28],
   [0.05, 1, 4, 9, 12, 17, 19, 19, 19],
   [0.25, 3, 9, 15, 17, 17, 14, 13, 12],
-  [1.4, 8, 20, 24, 18, 12, 8, 5, 4],
+  // balance pass 2026-11: tier-3 chest was flooding SS/S (1.4/8) – trimmed to keep mythics truly mythic
+  [0.6, 4, 14, 22, 22, 15, 10, 7, 6],
 ];
 const BY_RANK: Record<Rank, string[]> = { SS: [], S: [], A: [], B: [], C: [], D: [], E: [], F: [], G: [] };
 for (const id of Object.keys(CARDS)) if (id !== 's100' && id !== 's101') BY_RANK[CARDS[id].rank].push(id);
@@ -200,7 +201,8 @@ export function rollCard(tier: number, luck = 0, spellBias = 0.5, rnd: () => num
   for (let tries = 0; tries < 6; tries++) {
     const rank = RANKS[Math.min(8, ri + tries)];
     const pool = BY_RANK[rank].filter((id) => {
-      const cap = CARDS[id].rank === 'SS' || CARDS[id].rank === 'S' ? Math.max(1, Math.round(CARDS[id].limit / 3)) : 999;
+      // SS capped at limit/4 (min 1), S at limit/3 – prevents world flood of mythics while keeping commons abundant
+      const cap = CARDS[id].rank === 'SS' ? Math.max(1, Math.floor(CARDS[id].limit / 4)) : CARDS[id].rank === 'S' ? Math.max(1, Math.round(CARDS[id].limit / 3)) : 999;
       return (issued[id] ?? 0) < cap;
     });
     if (!pool.length) continue;
@@ -223,26 +225,26 @@ export function rollRank(rank: Rank, rnd: () => number = Math.random): string {
 }
 
 // ------------------------------------------------------------------ towns / world
-export interface Poi { id: string; name: string; sub: string; x: number; z: number; r: number; tier: number; color: string; icon: string; style: string }
+export interface Poi { id: string; name: string; sub: string; x: number; z: number; r: number; tier: number; color: string; icon: string; style: string; lore?: string; hint?: string }
 export const MAP_R = 9000;
 /** Official-map layout (north up, 1 px = 11.5 m). z grows southwards. */
 export const POIS: Poi[] = [
-  { id: 'limeiro', name: 'Limeiro', sub: "Capital · Walled Royal City", x: 4358, z: -4933, r: 520, tier: 3, color: '#ffd24a', icon: '🏰', style: 'castle' },
-  { id: 'antokiba', name: 'Antokiba', sub: 'City of Prizes · Wig & Pen · Trade Shops', x: 563, z: -69, r: 460, tier: 2, color: '#ffb35a', icon: '🏆', style: 'market' },
-  { id: 'rubicuta', name: 'Rubicuta', sub: 'Farming Town', x: 2220, z: 2909, r: 380, tier: 1, color: '#9ad36a', icon: '🏘️', style: 'village' },
-  { id: 'shiso', name: 'Shiso Tree', sub: 'Starting Point · Eta', x: -230, z: 1943, r: 250, tier: 1, color: '#7be08a', icon: '🌳', style: 'tree' },
-  { id: 'masadora', name: 'Masadora', sub: 'Magic City · Spell Card Shop', x: 862, z: -2484, r: 470, tier: 2, color: '#b58cff', icon: '🔮', style: 'magic' },
-  { id: 'aiai', name: 'Aiai', sub: 'City of Love', x: 4358, z: 5255, r: 420, tier: 1, color: '#ff7ab8', icon: '💗', style: 'love' },
-  { id: 'dodgeball', name: "Razor's Dodgeball Court", sub: 'Minigame', x: 3150, z: 3950, r: 120, tier: 1, color: '#ff5a5a', icon: '🏐', style: 'court' },
-  { id: 'dorias', name: 'Dorias', sub: 'Gambling City', x: -3634, z: 2254, r: 450, tier: 2, color: '#ff4fd8', icon: '🎰', style: 'casino' },
-  { id: 'bunzen', name: 'Bunzen', sub: 'Forest Town', x: -115, z: -3921, r: 290, tier: 1, color: '#5fbf6a', icon: '🌲', style: 'forest' },
-  { id: 'soufrabi', name: 'Soufrabi', sub: 'Port City', x: -2484, z: -5612, r: 450, tier: 2, color: '#5ab0ff', icon: '⚓', style: 'port' },
-  { id: 'lighthouse', name: 'Pirate Lighthouse', sub: "Razor's Pirates · Dungeon", x: -3289, z: -5934, r: 110, tier: 3, color: '#6ad0ff', icon: '🗼', style: 'lighthouse' },
-  { id: 'port', name: 'Greed Island Port', sub: 'Elena · Harbormaster', x: -2358, z: -840, r: 340, tier: 1, color: '#4fd0e8', icon: '🚢', style: 'port2' },
-  { id: 'badlands', name: 'Badlands Camp', sub: "Biscuit's Training Ground · Cyclops Canyon", x: 4588, z: -1621, r: 260, tier: 2, color: '#e0894a', icon: '🏜️', style: 'camp' },
-  { id: 'bandits', name: 'Mountain Bandit Village', sub: 'Sick Villagers', x: 1782, z: -771, r: 250, tier: 1, color: '#9aa7b8', icon: '⛰️', style: 'village2' },
-  { id: 'mansion', name: 'Gold Dust Mansion', sub: 'Gold Dust Girl', x: 1598, z: -4036, r: 150, tier: 2, color: '#ffd24a', icon: '✨', style: 'mansion' },
-  { id: 'bomber', name: 'Bomber Hideout', sub: "Genthru's lair", x: -4380, z: -2312, r: 170, tier: 3, color: '#ff6a3a', icon: '💣', style: 'hideout' },
+  { id: 'limeiro', name: 'Limeiro', sub: "Capital · Walled Royal City", x: 4358, z: -4933, r: 520, tier: 3, color: '#ffd24a', icon: '🏰', style: 'castle', lore: "The walled capital where King Dwun holds court. Quiz Masters test every visitor with Greed Island trivia; answer well and you earn Ruler's Blessing, the mythic SS card. Its high walls hide the royal vault and the final stretch toward Soufrabi.", hint: 'Answer Dwun & List — only the wise leave with card #000.' },
+  { id: 'antokiba', name: 'Antokiba', sub: 'City of Prizes · Wig & Pen · Trade Shops', x: 563, z: -69, r: 460, tier: 2, color: '#ffb35a', icon: '🏆', style: 'market', lore: 'The bustling prize town run by the Contest Masters. Monthly tournaments for Wig & Pen, Bounty Boards and Trade Shops draw every hunter. Win the colosseum duel and claim the Sword of Truth.', hint: 'Monthly prizes — fight, trade, and climb the board.' },
+  { id: 'rubicuta', name: 'Rubicuta', sub: 'Farming Town', x: 2220, z: 2909, r: 380, tier: 1, color: '#9ad36a', icon: '🏘️', style: 'village', lore: 'Where every new player spawns — a humble farming town of rice paddies and windmills. Joanna the midwife hands out the first quest; Elena’s harbor nearby is the only way off the island.', hint: 'Spawn & first foothold — talk to everyone.' },
+  { id: 'shiso', name: 'Shiso Tree', sub: 'Starting Point · Eta', x: -230, z: 1943, r: 250, tier: 1, color: '#7be08a', icon: '🌳', style: 'tree', lore: 'The lone Shiso Tree that marks the official start point. Eta the guide explains Nen Barrier rules here; medicinal herbs grow wild beneath its roots for the Sick Villagers quest.', hint: 'Tutorial & herbs — Eta teaches the Binder.' },
+  { id: 'masadora', name: 'Masadora', sub: 'Magic City · Spell Card Shop', x: 862, z: -2484, r: 470, tier: 2, color: '#b58cff', icon: '🔮', style: 'magic', lore: 'Gon and Killua’s first city — neon streets, card labs, and the only Spell Card Shop on the island. Packs cost 10,000 Jenny; hunters stock Return, Accompany and Leave before deep runs into the Badlands.', hint: 'Only spell shop — Return lives here.' },
+  { id: 'aiai', name: 'Aiai', sub: 'City of Love', x: 4358, z: 5255, r: 420, tier: 1, color: '#ff7ab8', icon: '💗', style: 'love', lore: 'Aiai the City of Love is a romance-sim where couples date, confess, and earn Witch’s Love Potion. Its streets are peaceful but its daters gossip about every hunter’s reputation.', hint: 'Play the dating sim — love is a card.' },
+  { id: 'dodgeball', name: "Razor's Dodgeball Court", sub: 'Minigame', x: 3150, z: 3950, r: 120, tier: 1, color: '#ff5a5a', icon: '🏐', style: 'court', lore: 'Razor built this basalt court to test Nen — eight-vs-eight dodgeball where aura blasts decide the match. Win and Razor himself may acknowledge your strength.', hint: 'Razor awaits — bring a team.' },
+  { id: 'dorias', name: 'Dorias', sub: 'Gambling City', x: -3634, z: 2254, r: 450, tier: 2, color: '#ff4fd8', icon: '🎰', style: 'casino', lore: 'Neon casinos where hunters bet Jenny on slots and cards. Dorias taxes losers and crowns the lucky — but the house hosts a Parcel run that can make a fortune.', hint: 'Slots, dice, and sealed parcels — greed rewarded.' },
+  { id: 'bunzen', name: 'Bunzen', sub: 'Forest Town', x: -115, z: -3921, r: 290, tier: 1, color: '#5fbf6a', icon: '🌲', style: 'forest', lore: 'Deep in the emerald woods, Bunzen shelters herbalists plagued by Hyper Puffballs. Its rangers guide hunters to the nearby Masadora road and hand out Pest extermination jobs.', hint: 'Forest beasts — clear the Puffballs.' },
+  { id: 'soufrabi', name: 'Soufrabi', sub: 'Port City', x: -2484, z: -5612, r: 450, tier: 2, color: '#5ab0ff', icon: '⚓', style: 'port', lore: "The southern port of cutthroats and sailors, ruled by Razor from the offshore lighthouse. Win his 15-pirate challenge and the captain drops Blue Planet — the island's most coveted ocean card.", hint: 'Razor’s trial — 15 pirates, 1 captain.' },
+  { id: 'lighthouse', name: 'Pirate Lighthouse', sub: "Razor's Pirates · Dungeon", x: -3289, z: -5934, r: 110, tier: 3, color: '#6ad0ff', icon: '🗼', style: 'lighthouse', lore: "A white tower flashing over black reefs, manned by Razor's Nen-made pirates. The lighthouse dungeon beneath it is tier-3 — its captain alone guards the mythic sea and will only fall to teamwork.", hint: 'Boss dungeon — bring allies.' },
+  { id: 'port', name: 'Greed Island Port', sub: 'Elena · Harbormaster', x: -2358, z: -840, r: 340, tier: 1, color: '#4fd0e8', icon: '🚢', style: 'port2', lore: 'The working harbor where Elena stamps passports. Radio Rats swarm the docks stealing cards; couriers post letters to Soufrabi that pay in spell cards.', hint: 'Rats & letters — clean the docks.' },
+  { id: 'badlands', name: 'Badlands Camp', sub: "Biscuit's Training Ground · Cyclops Canyon", x: 4588, z: -1621, r: 260, tier: 2, color: '#e0894a', icon: '🏜️', style: 'camp', lore: 'Biscuit Krueger’s harsh camp where Gon and Killua endured weeks of Nen training. Cyclops patrol the canyon by day; at night the Melanin Lizard hunts.', hint: 'Biscuit’s boot camp — train or be eaten.' },
+  { id: 'bandits', name: 'Mountain Bandit Village', sub: 'Sick Villagers', x: 1782, z: -771, r: 250, tier: 1, color: '#9aa7b8', icon: '⛰️', style: 'village2', lore: 'A hillside village raided long ago, now plagued by wasting sickness. The elder begs hunters for herbs; wolves circle the pastures demanding a cull.', hint: 'Herbs & wolves — heal the village.' },
+  { id: 'mansion', name: 'Gold Dust Mansion', sub: 'Gold Dust Girl', x: 1598, z: -4036, r: 150, tier: 2, color: '#ffd24a', icon: '✨', style: 'mansion', lore: 'A gilded manor where Gold Dust Girl pours 120 Jenny every 12 seconds — but her guards hit hard and every hunter on the map learns who holds her. Keep her alive at your peril.', hint: 'Gold Dust Girl — infinite Jenny, infinite targets.' },
+  { id: 'bomber', name: 'Bomber Hideout', sub: "Genthru's lair", x: -4380, z: -2312, r: 170, tier: 3, color: '#ff6a3a', icon: '💣', style: 'hideout', lore: 'The fortified hideout where Genthru, Sub and Bara — the Bomber trio — plant Countdown bombs on unguarded hunters. World-boss site; Little Flower detonations can wipe a squad.', hint: 'World Boss: Genthru — Nen bombs.' },
 ];
 export const DUNGEONS = [
   { id: 'mine', name: 'Forgotten Mine', x: 3669, z: 678, color: '#c9a24a' },

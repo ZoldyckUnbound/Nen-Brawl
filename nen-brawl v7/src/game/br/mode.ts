@@ -937,8 +937,8 @@ export class BR {
       ['mon', (P.aggr * P.skill * 1.5 + 0.15) * sm('mon') * clamp(strength, 0.4, 1.6)],
       ['site', (P.curio * P.skill * 0.9 + 0.05) * sm('site') * clamp(strength - 0.4, 0, 1.5) * (this.t > 240 ? 1 : 0.2)],
       ['casino', b.jenny > 2500 ? P.greed * P.curio * 1.2 : 0],
-      ['shop', b.jenny > 10000 ? P.spells * 2.2 : 0],
-      ['map', !hasMap && b.jenny >= 3000 ? 2.2 : 0],
+      ['shop', b.jenny > 12000 ? P.spells * 2.2 : 0],
+      ['map', !hasMap && b.jenny >= 5000 ? 2.2 : 0],
       ['camp', (P.patience * 1.2 + 0.1) * sm('camp') * (this.t > 300 ? 1.4 : 0.5)],
       ['ambush', P.patience * P.aggr * 1.4 * sm('ambush') * (this.t > 240 ? 1 : 0.2)],
       ['hunt', P.aggr * 0.5 * Math.min(1.6, this.expectBoost) * sm('hunt') * (this.t > 200 ? 1 : 0)],
@@ -995,7 +995,7 @@ export class BR {
         const diff = 0.3 + p.tier * 0.17;
         const ok = Math.random() < clamp(0.3 + 0.55 * P.skill + (pw / 700) * 0.2 - diff * 0.35, 0.1, 0.9);
         m.done.add(p.id);
-        if (ok) { const rk = p.tier >= 3 ? pick<Rank>(['A', 'S', 'A']) : p.tier === 2 ? pick<Rank>(['B', 'A', 'B', 'C']) : pick<Rank>(['C', 'D', 'B']); give(rollRank(rk)); b.jenny += Math.round(rand(800, 2600) * (1 + p.tier * 0.4)); if (Math.random() < 0.3) give(rollCard(1, luck, 0.7)); b.level = Math.min(9, b.level + (Math.random() < 0.25 ? 1 : 0)); }
+        if (ok) { const rk = p.tier >= 3 ? pick<Rank>(['A', 'B', 'A']) : p.tier === 2 ? pick<Rank>(['B', 'B', 'C', 'C']) : pick<Rank>(['C', 'D', 'D']); give(rollRank(rk)); b.jenny += Math.round(rand(700, 2200) * (1 + p.tier * 0.35)); if (Math.random() < 0.18) give(rollCard(1, luck, 0.7)); b.level = Math.min(9, b.level + (Math.random() < 0.22 ? 1 : 0)); }
         else { if (hurt(rand(0.1, 0.35))) return; }
         break;
       }
@@ -1009,13 +1009,13 @@ export class BR {
         const c = this.chests.find((x) => x.id === m.site);
         if (!c || c.opened) break;
         const win = Math.random() < clamp(pw / 950 + P.skill * 0.15, 0.1, 0.8);
-        if (win) { c.opened = true; const n = c.tier >= 3 ? 4 : 3; for (let i = 0; i < n; i++) give(rollRank(i === 0 ? pick<Rank>(['S', 'A', 'A']) : pick<Rank>(['A', 'B', 'B', 'C']))); b.level = Math.min(9, b.level + 1); this.feedAdd(`${b.name} cleared ${c.name ?? 'a rare site'}`, '#ffd98a'); }
+        if (win) { c.opened = true; const n = c.tier >= 3 ? 4 : 3; for (let i = 0; i < n; i++) give(rollRank(i === 0 ? pick<Rank>(['A', 'A', 'B']) : pick<Rank>(['B', 'B', 'C', 'C']))); b.level = Math.min(9, b.level + 1); this.feedAdd(`${b.name} cleared ${c.name ?? 'a rare site'}`, '#ffd98a'); }
         else { if (hurt(rand(0.35, 0.8))) return; }
         break;
       }
       case 'casino': { const bet = Math.min(b.jenny, 1000 * (1 + Math.floor(P.greed * 3))); b.jenny -= bet; if (Math.random() < 0.46 + P.greed * 0.04) { b.jenny += bet * 2; if (Math.random() < 0.04) give(rollRank(pick<Rank>(['A', 'S']))); } break; }
-      case 'shop': if (b.jenny >= 10000) { b.jenny -= 10000; for (let i = 0; i < 3; i++) give(pick(SPELL_IDS)); } break;
-      case 'map': if (b.jenny >= 3000 && !this.mapLevelOf(b.inv)) { if (b.jenny >= 16000 && Math.random() < 0.25) { b.jenny -= 14000; give('s100'); } else { b.jenny -= 3000; give('s101'); } } break;
+      case 'shop': if (b.jenny >= 12000) { b.jenny -= 12000; for (let i = 0; i < 3; i++) give(pick(SPELL_IDS)); } break;
+      case 'map': if (b.jenny >= 5000 && !this.mapLevelOf(b.inv)) { if (b.jenny >= 16000 && Math.random() < 0.22) { b.jenny -= 16000; give('s100'); } else { b.jenny -= 5000; give('s101'); } } break;
       case 'camp': case 'ambush': b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.3); break;
       case 'scout': { for (const o of this.bots) if (o.alive && o.team !== b.team && Math.hypot(o.x - b.x, o.z - b.z) < 700) (m.known as Map<number, { x: number; z: number; t: number }>).set(o.id, { x: o.x, z: o.z, t: this.t }); break; }
     }
