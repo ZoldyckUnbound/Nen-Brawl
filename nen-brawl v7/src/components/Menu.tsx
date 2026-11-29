@@ -4,11 +4,17 @@ import { ALL_KINDS, cdScale, type PlayableKind } from '../game/defs';
 import { REWORKS } from '../game/balance';
 import { getProfile } from '../game/profile';
 import type { Format } from '../game/br/mode';
+import enhImg from '../assets/nen/enhancement.png';
+import emiImg from '../assets/nen/emission.png';
+import traImg from '../assets/nen/transmutation.png';
+import conImg from '../assets/nen/conjuration.png';
+import manImg from '../assets/nen/manipulation.png';
+import speImg from '../assets/nen/specialist.png';
 
 const KEYCAP = ['Z', 'X', 'C', 'V', 'F'];
 const SLOT_ROLE = ['Basic', 'Control', 'Power', 'Ultimate', 'Mobility'];
-const TYPE_ICON: Record<string, string> = { Enhancement: 'EN', Emission: 'EM', Transmutation: 'TR', Conjuration: 'CO', Manipulation: 'MA', Specialist: 'SP' };
-const iconOf = (typ: string) => TYPE_ICON[typ.split(' · ')[0]] ?? '✦';
+const TYPE_IMG: Record<string, string> = { Enhancement: enhImg, Emission: emiImg, Transmutation: traImg, Conjuration: conImg, Manipulation: manImg, Specialist: speImg };
+const iconOf = (typ: string) => TYPE_IMG[typ.split(' · ')[0]] ?? speImg;
 
 function Stat({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
   return (
@@ -128,9 +134,8 @@ export default function Menu({
         >
           <div className="px-4 pt-3" style={{ background: `linear-gradient(180deg, ${d.css}30, transparent)` }}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md px-1.5 py-0.5 text-[10px] font-black tracking-[0.2em] text-black" style={{ background: d.css }}>{iconOf(d.typ)} {d.typ.split(' · ')[0].toUpperCase()}</span>
+              <span className="flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-black tracking-[0.2em] text-black" style={{ background: d.css }}><img src={iconOf(d.typ)} alt="" className="h-4 w-4 rounded-sm object-cover" /> {d.typ.split(' · ')[0].toUpperCase()}</span>
               <span className="text-[10px] font-black tracking-[0.3em] text-white/45">{d.typ.split(' · ')[1]?.toUpperCase()}</span>
-              {rw && <span className="ml-auto rounded-md border border-yellow-300/70 bg-yellow-300/15 px-1.5 py-0.5 text-[10px] font-black tracking-widest text-yellow-200">TRA REBUILT KIT</span>}
             </div>
             <div className="mt-1 text-2xl font-black leading-tight tracking-wide sm:text-3xl" style={{ color: d.css, textShadow: `0 0 18px ${d.css}88` }}>{d.title}</div>
             <p className="mt-1 text-[12px] leading-[17px] text-white/80 sm:text-[13px] sm:leading-[18px]">{d.blurb}</p>
@@ -145,15 +150,7 @@ export default function Menu({
               <b style={{ color: d.css }}>PASSIVE · {d.passive.name}</b>
               <div className="text-white/75">{d.passive.desc}</div>
             </div>
-            {rw && rw.notes.length > 0 && (
-              <div className="rounded-lg border border-yellow-300/40 bg-yellow-300/10 p-2 text-[11px] leading-4 text-yellow-50/90">
-                <b className="text-yellow-300">TRA KIT DESIGN</b>
-                {rw.notes.map((n) => <div key={n}>• {n}</div>)}
-              </div>
-            )}
-            <div className="rounded-lg border border-emerald-300/30 bg-emerald-400/10 p-2 text-[11px] leading-4 text-emerald-100/90">
-              <b className="text-emerald-300">♥ REGEN (all hunters)</b>: health trickles back in fights and surges out of combat. <b>Last Resort</b> triggers once below 22% HP. Dash is cheap (a third of the old cooldown) but costs a sliver of energy.
-            </div>
+
             {d.skills.map((s, i) => (
               <button
                 key={s.key + s.name}
@@ -231,7 +228,7 @@ export default function Menu({
             >
               <div className="absolute inset-x-0 bottom-0 h-0.5" style={{ background: c.css, opacity: on ? 1 : 0.35 }} />
               <div className="flex items-center gap-1.5">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-[13px]" style={{ background: c.css + '33', border: `1px solid ${c.css}88` }}>{iconOf(c.typ)}</span>
+                <img src={iconOf(c.typ)} alt="" className="h-6 w-6 shrink-0 rounded-md object-cover" style={{ border: `1px solid ${c.css}88` }} />
                 <div className="min-w-0">
                   <div className="truncate text-[12px] font-black leading-3 tracking-wide" style={{ color: c.css }}>{c.name.toUpperCase()}</div>
                   <div className="truncate text-[9px] font-bold text-white/50">{c.typ.split(' · ')[0]}</div>

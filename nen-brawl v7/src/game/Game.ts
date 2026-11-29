@@ -6,7 +6,7 @@ import { buildIsland, buildArena, ARENA_COUNT, obstacleTop, type World, type Env
 import { FX2 } from './fx2';
 import { CHARS } from './chars';
 import { ALL_KINDS, cdScale, type PlayableKind, type Kind, type DmgOpts, type M1Step, type SkillDef, type CharDef } from './defs';
-import { sfx, initAudio, setMusic } from './audio';
+import { sfx, initAudio, setMusic, pauseAudio, resumeAudio } from './audio';
 import { BR, type BrHudState, type Format } from './br/mode';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -572,7 +572,7 @@ export class Game {
     this.mouseDown = false;
     this.rightDown = false;
     if (this.player?.charging) this.releaseCharge(this.player);
-    if (p && this.locked) document.exitPointerLock();
+    if (p) { pauseAudio(); if (this.locked) document.exitPointerLock(); } else { resumeAudio(); }
     this.emitHud();
   }
 
@@ -581,6 +581,7 @@ export class Game {
     if (!fromError && !this.touch) this.requestLock();
     this.needLock = false;
     this.paused = false;
+    resumeAudio();
     if (this.br && !this.br.begun) this.br.begin();
     this.last = performance.now();
     if (this.pendingBanner) {
@@ -1715,7 +1716,6 @@ export class Game {
     const god = f.form === 'god';
     // Building check: you cannot dash while inside a building interior (door is the only way out on foot).
     if (this.isIndoors(f)) {
-      if (f.isPlayer) this.popup(f, 'BLOCKED INDOORS', '#ff8a4a', 14);
       return;
     }
     // Exhaust weakness: dash cooldown 5×, handled here so Gon's 20s broken body feels oppressive

@@ -175,8 +175,8 @@ export function buildCity(C: Ctx, p: Poi): boolean {
       return true;
     }
     case 'village': { // Rubicuta – farming town ringed by fields, windmills and barns
-      plan(C, p, { ...base, spokes: 5, plazaR: 28, rings: [0.5], roadW: 7, plazaCol: 0xb8a888, cobble: 0.5, lampCol: 0xffd890, second: 0.9, core: [inx(), cot(), shp(), cot()], mid: [cot(), cot(), tim(), barn2(C)], outer: [cot(), barn2(C), cot()] }, R);
-      fountain(C, p.x, p.z, 4, 0x7ad0ff);
+      plan(C, p, { ...base, spokes: 5, plazaR: 28, rings: [0.5], roadW: 7, plazaCol: 0xb8a888, cobble: 0.5, lampCol: 0xffd890, second: 2.1, core: [inx(), cot(), shp(), cot()], mid: [cot(), cot(), tim(), barn2(C)], outer: [cot(), barn2(C), cot()] }, R);
+      fountain(C, p.x, p.z, 4);
       for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4, x = p.x + Math.cos(a) * R * 0.6, z = p.z + Math.sin(a) * R * 0.6; if (C.claim(x, z, 14)) windmill(C, x, z, a); }
       for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU + 0.15, d = R + 40 + (i % 2) * 40; const x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (C.claim(x, z, 24)) farmField(C, x, z, a + Math.PI / 2, 34 + C.R() * 16, 24 + C.R() * 14); }
       return true;

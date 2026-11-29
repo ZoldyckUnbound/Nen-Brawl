@@ -74,10 +74,11 @@ export function lamp(c: Ctx, x: number, z: number, col = 0xffe29a) {
   c.lampAdd(x, 4.15, z, col);
   c.circle(x, z, 0.3, 4);
 }
-export function fountain(c: Ctx, x: number, z: number, r = 5, water = 0x6ad0ff) {
+export function fountain(c: Ctx, x: number, z: number, r = 5, water = 0xdbe9f5) {
   const l = new Loc(c, x, z, 0);
-  l.cyl(0, 0, 0, r * 2.2, 0.9, r * 2.2, 0xc9c3b4); l.cyl(0, 0.9, 0, r * 1.9, 0.12, r * 1.9, water, 0.8);
-  l.cyl(0, 0, 0, r * 0.5, 2.8, r * 0.5, 0xd9d3c4); l.cyl(0, 2.8, 0, r * 1.2, 0.3, r * 1.2, 0xc9c3b4); l.cyl(0, 3.0, 0, r * 1.0, 0.1, r * 1.0, water, 0.8); l.cyl(0, 3.0, 0, r * 0.2, 1.6, r * 0.2, 0xd9d3c4); l.sph(0, 4.5, 0, 0.9, 0.9, 0.9, water, 1.2);
+  // realistic clear water — subtle pale blue-grey, no glowing blob
+  l.cyl(0, 0, 0, r * 2.2, 0.9, r * 2.2, 0xc9c3b4); l.cyl(0, 0.9, 0, r * 1.9, 0.12, r * 1.9, water, 0.35);
+  l.cyl(0, 0, 0, r * 0.5, 2.8, r * 0.5, 0xd9d3c4); l.cyl(0, 2.8, 0, r * 1.2, 0.3, r * 1.2, 0xc9c3b4); l.cyl(0, 3.0, 0, r * 1.0, 0.1, r * 1.0, water, 0.32); l.cyl(0, 3.0, 0, r * 0.2, 1.6, r * 0.2, 0xd9d3c4); l.sph(0, 4.5, 0, 0.7, 0.7, 0.7, 0xcfe6f7, 0.45);
   c.circle(x, z, r * 1.1, 1.2);
 }
 export function crate(c: Ctx, x: number, z: number, s = 1) { const l = new Loc(c, x, z, c.R() * 3); l.box(0, 0, 0, 1.2 * s, 1.1 * s, 1.2 * s, pick(c, WOOD)); l.box(0, 0.5 * s, 0, 1.3 * s, 0.1 * s, 1.3 * s, 0x3a2a1a); c.circle(x, z, 0.8 * s, 1.2 * s, true); }
@@ -417,19 +418,36 @@ export function heartSculpture(c: Ctx, x: number, z: number, s = 1) {
 }
 export function shisoTree(c: Ctx, x: number, z: number) {
   const b = new Loc(c, x, z, 0);
-  // roots - subtle, not oversized
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; const r = 11; b.add('cone', Math.cos(a) * r, 0, Math.sin(a) * r, 5, 16, 5, 0x5a3e24, 0, 0); }
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; const [px, pz] = b.w(Math.cos(a) * 12, Math.sin(a) * 12); c.add('cone', px, 0, pz, 4.4, 9, 4.4, 0, 0x4e3620); }
-  b.cyl(0, 0, 0, 20, 30, 20, 0x5e4228); b.cyl(0, 30, 0, 16, 26, 16, 0x654830); b.cyl(0, 54, 0, 13, 16, 13, 0x6a4c32);
-  for (let i = 0; i < 6; i++) { const a = i * 1.05; b.cyl(Math.cos(a) * 8, 38 + i * 3, Math.sin(a) * 8, 4, 22, 4, 0x5a3e24); }
-  // Shiso should be a Nen monument, not a dense real tree — sparse Nen crystals instead of heavy foliage
-  const crystalCols = [0x7be08a, 0xa8ffb0, 0xd0ffd8];
-  for (let i = 0; i < 14; i++) {
-    const a = c.R() * TAU, d = Math.sqrt(c.R()) * 34, y = 66 + c.R() * 24;
-    b.sph(Math.cos(a) * d, y, Math.sin(a) * d, 9 + c.R() * 6, 10 + c.R() * 6, 9 + c.R() * 6, pick(c, crystalCols), 0.6);
+  // Authentic Shiso Tower — Starting Point: wood, stone, straw exterior; central pillar with spiral stair + 4 small pillars (HxH 2011 ch.127)
+  // stone base platform
+  b.cyl(0, 0, 0, 24, 0.6, 24, 0x9a8f7a); b.cyl(0, 0.6, 0, 20, 0.25, 20, 0xcfc6b0);
+  // ground shadow/outer ring
+  b.cyl(0, 0, 0, 120, 0.15, 120, 0x7a9a6a, 0.22);
+  // central pillar in tint — the accent per wiki
+  b.cyl(0, 0, 0, 2.8, 14, 2.8, 0xc9b59a); b.cyl(0, 14, 0, 2.2, 9, 2.2, 0xb8a68e);
+  // 4 small pillars around central pillar
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.15; const px = Math.cos(a) * 9, pz = Math.sin(a) * 9; b.cyl(px, 0, pz, 1.1, 10, 1.1, 0x6a5a44); b.cyl(px, 10, pz, 1.4, 0.5, 1.4, 0xcfc6b0); }
+  // spiral stair as clean band around central pillar — one winding turn, front pillars visible
+  for (let i = 0; i < 16; i++) {
+    const t = i / 16; const a = t * TAU * 1.05 - 0.6; const y = t * 12.5 + 0.8;
+    const r = 4.6; const px = Math.cos(a) * r, pz = Math.sin(a) * r;
+    // step slab
+    b.box(px, y, pz, 2.8, 0.35, 1.6, 0x8a7a62);
+    // railing post every 4 steps
+    if (i % 4 === 0) b.cyl(px + Math.cos(a) * 0.9, y, pz + Math.sin(a) * 0.9, 0.18, 1.2, 0.18, 0x5a4a36);
   }
-  for (let i = 0; i < 16; i++) { const a = c.R() * TAU, d = 10 + c.R() * 32, y = 58 + c.R() * 14; b.cyl(Math.cos(a) * d, y, Math.sin(a) * d, 0.12, 4 + c.R() * 3, 0.12, 0x6a4a2a); b.sph(Math.cos(a) * d, y - 1.0, Math.sin(a) * d, 1.0, 1.2, 1.0, pick(c, crystalCols), 1.2); }
-  c.circle(x, z, 10.5, 80);
+  // upper room — wood/stone, straw roof in 3/4 view with hatched far side
+  b.box(0, 12.2, 0, 10, 5.5, 10, 0x8a6a4a); // upper chamber wood
+  b.box(0, 12.2, 0, 10.6, 0.6, 10.6, 0x5a4028); // base trim
+  // straw conical roof — the landmark hat
+  b.cone(0, 17.7, 0, 9.5, 6.5, 9.5, 0xd8c28a); b.cone(0, 17.2, 0, 10.2, 1.0, 10.2, 0xb8a060); // straw brim
+  // far side hatching implied via darker roof half
+  b.box(-3.2, 19.5, 0, 4.5, 0.35, 6.5, 0xc4a86a, 0.0); // subtle hatch line
+  // doorway / arch
+  b.box(0, 0.6, 5.2, 2.2, 3.8, 0.4, 0x2a2218); b.box(0, 4.4, 5.2, 2.4, 0.4, 0.5, 0xcfc6b0);
+  // Nen sigil on floor — designs on floor/walls where Eta waits
+  b.cyl(0, 0.62, 0, 6, 0.05, 6, 0x7be08a, 0.18); b.cyl(0, 0.64, 0, 4.2, 0.05, 4.2, 0xa8ffb0, 0.25);
+  c.circle(x, z, 3.0, 14);
   // plaza
   b.cyl(0, 0, 0, 120, 0.3, 120, 0xb4ae9e); b.cyl(0, 0.2, 0, 98, 0.2, 98, 0xa8a292); b.cyl(0, 0.3, 0, 60, 0.12, 60, 0x9a9488);
   for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; const [px, pz] = b.w(Math.cos(a) * 48, Math.sin(a) * 48); c.add('box', px, 0, pz, 1.6, 2.4 + (i % 3) * 0.6, 1.6, a, 0x8a8478); c.add('box', px, 2.5 + (i % 3) * 0.6, pz, 0.9, 0.6, 0.12, a, 0x7be08a, 2.2); c.circle(px, pz, 1.1, 3); }
@@ -550,10 +568,10 @@ export function buildTown(c: Ctx, p: Poi) {
       break;
     }
     case 'village': { // Rubicuta – farming town
-      organic(C, p, pal, [cot, cot, tim, cot], [(x, z, ry) => windmill(C, x, z, ry), (x, z, ry) => barn(C, x, z, ry), (x, z, ry) => inn(C, x, z, ry, pal)], 30, 0xb8a888);
+      organic(C, p, pal, [cot, cot, tim, cot], [(x, z, ry) => windmill(C, x, z, ry), (x, z, ry) => barn(C, x, z, ry), (x, z, ry) => inn(C, x, z, ry, pal)], 68, 0xb8a888);
       for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3, d = p.r * 1.0 + 20; const x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (clear(C, x, z, 22)) farmField(C, x, z, a + Math.PI / 2, 30 + C.R() * 14, 22 + C.R() * 14); }
       for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.5, x = p.x + Math.cos(a) * (p.r + 70), z = p.z + Math.sin(a) * (p.r + 70); if (clear(C, x, z, 14)) barn(C, x, z, a); }
-      fountain(C, p.x, p.z, 4, 0x7ad0ff);
+      fountain(C, p.x, p.z, 4);
       break;
     }
     case 'magic': { // Masadora – wizard spires, domes, arcane obelisks

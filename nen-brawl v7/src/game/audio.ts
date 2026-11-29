@@ -270,12 +270,12 @@ function parseLead(s: string): Map<number, LN> {
 }
 const MAJ = [0, 2, 4, 5, 7, 9, 11];
 const MODES: Record<Exclude<MusicMode, 'off'>, Song> = {
-  // G major – "Hunter's Hymn": rising arpeggio hook, answered by a step-wise phrase
+  // A major — "Starting Plains": ethereal calm for the Shiso Starting Point, every return to Home restarts it
   menu: {
-    bpm: 112, scale: MAJ.map((x) => (x + 7) % 12),
-    chords: [[43, 55, 59, 62], [38, 50, 54, 57], [40, 52, 55, 59], [36, 48, 52, 55], [43, 55, 59, 62], [38, 50, 54, 57], [36, 48, 52, 55], [38, 50, 54, 57]],
-    lead: 'G4:2 B4:2 D5:4 G5:6 F#5:2  A5:6 F#5:2 D5:4 F#5:4  E5:4 G5:4 B5:6 A5:2  G5:6 E5:2 C5:4 E5:4  G4:2 B4:2 D5:4 G5:6 F#5:2  A5:6 F#5:2 D5:4 A5:4  E5:2 G5:2 C6:4 B5:2 A5:2 G5:2 E5:2  F#5:4 A5:4 D6:6 r:2',
-    kick: 'X...x...X...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: 'walk', arp: 2, leadVol: 1, taiko: 'X.......x.......',
+    bpm: 72, scale: MAJ.map((x) => (x + 9) % 12),
+    chords: [[45, 57, 61, 64], [41, 53, 57, 60], [38, 50, 54, 57], [43, 55, 59, 62], [45, 57, 61, 64], [41, 53, 57, 60], [36, 48, 52, 55], [38, 50, 54, 57]],
+    lead: 'A4:8 C5:8 E5:8 G5:8  F5:8 E5:8 D5:8 C5:8  A4:8 C5:8 E5:8 A5:8  G5:8 E5:8 D5:8 C5:8  A4:8 C5:8 E5:8 G5:8  A5:8 G5:8 E5:8 C5:8  D5:12 E5:4 G5:8 A5:8  G5:8 E5:8 D5:12 r:4',
+    kick: '................', snare: '................', hat: '..x...x...x...x.', bass: 'root', arp: 4, leadVol: 0.9, padVol: 1.7,
   },
   // C major – "Bandit Island": bouncy adventure march
   island: {
@@ -539,7 +539,16 @@ export function setMusic(next: MusicMode) {
     pendingMode = next;
     return;
   }
-  if (next === mode) return;
+  if (next === mode) {
+    // restart if same — Home must restart every time we return
+    if (next === 'menu') {
+      step = 0;
+      nextT = ctx.currentTime + 0.08;
+      clearInterval(timer);
+      timer = window.setInterval(tick, 25);
+    }
+    return;
+  }
   ensureFx();
   mode = next;
   step = 0;
@@ -555,3 +564,26 @@ export function setMusic(next: MusicMode) {
   timer = window.setInterval(tick, 25);
 }
 export const getMusic = () => mode;
+
+export function pauseAudio() {
+  try {
+    if (ctx?.state === 'running') ctx.suspend();
+    clearInterval(timer);
+    if (musBus && ctx) musBus.gain.setValueAtTime(0, ctx.currentTime);
+    if (sfxBus && ctx) sfxBus.gain.setValueAtTime(0, ctx.currentTime);
+  } catch {}
+}
+export function resumeAudio() {
+  try {
+    if (ctx?.state === 'suspended') ctx.resume();
+    if (ctx && musBus && sfxBus) {
+      musBus.gain.setValueAtTime(musVol * 0.6, ctx.currentTime);
+      sfxBus.gain.setValueAtTime(sfxVol, ctx.currentTime);
+      if (mode !== 'off') {
+        nextT = ctx.currentTime + 0.08;
+        clearInterval(timer);
+        timer = window.setInterval(tick, 25);
+      }
+    }
+  } catch {}
+}
