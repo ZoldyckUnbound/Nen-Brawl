@@ -449,7 +449,7 @@ export default function BrHud({ game, hud }: { game: Game; hud: HudState }) {
       <div className={`absolute flex flex-col items-end gap-1.5 ${touch ? 'right-2 top-[54px]' : 'right-3 top-3'}`}>
         <div className="flex gap-1 text-[11px] font-black sm:text-sm">
           <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur">⏱ {fmtT(br.time)}</div>
-          <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur">👥 <span className="text-yellow-300">{br.format === 'solo' ? br.alive : br.teams}</span><span className="text-[9px] text-white/40">{br.format === 'solo' ? '' : ' teams'}</span></div>
+          <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur"><span className="text-yellow-300">{br.format === 'solo' ? br.alive : br.teams}</span><span className="text-[9px] text-white/40">{br.format === 'solo' ? '' : ' teams'}</span></div>
           <div className="rounded-lg border border-white/20 bg-black/65 px-2 py-0.5 backdrop-blur">☠ <span className="text-red-300">{br.kills}</span></div>
         </div>
         <button className="nb-bezel pointer-events-auto relative overflow-hidden rounded-full" onClick={() => game.br?.toggleMap()} style={{ width: mm, height: mm }} title={br.mapLevel ? 'Open map (M)' : 'No map card'}>

@@ -176,7 +176,7 @@ export default function Hud({ hud }: { hud: HudState }) {
           {hud.br && (
             <div className="relative grid place-items-center overflow-hidden rounded-xl border bg-black/60 text-center backdrop-blur-sm" style={{ width: 64, height: 78, borderColor: hud.br.binderOpen ? '#ffd23f' : 'rgba(255,255,255,.3)', boxShadow: hud.br.binderOpen ? '0 0 16px #ffd23f88' : 'none', opacity: 1 }}>
               <div className="absolute left-1.5 top-1 rounded-md bg-yellow-300 px-1 text-[11px] font-black text-black">B</div>
-              <div className="pt-3 text-2xl">📖</div>
+              <div className="pt-3 text-2xl">DOC</div>
               <div className="pb-1 text-[10px] font-extrabold leading-3">Binder</div>
             </div>
           )}

@@ -157,7 +157,7 @@ export default function MobileControls({ game, hud }: { game: Game; hud: HudStat
       </Btn>
       {hud.br && (
         <Btn onDown={() => game.touchBinder()} className="grid place-items-center rounded-full border-2 border-yellow-300/80 bg-yellow-900/45 text-[10px] font-black text-white backdrop-blur" style={{ right: 148, bottom: 98, width: 50, height: 50, boxShadow: hud.br.binderOpen ? '0 0 16px #ffd23f' : undefined }}>
-          <span>📖<br />BINDER</span>
+          <span>DOC<br />BINDER</span>
         </Btn>
       )}
       {hud.br?.prompt && (

@@ -7,7 +7,7 @@ import type { Format } from '../game/br/mode';
 
 const KEYCAP = ['Z', 'X', 'C', 'V', 'F'];
 const SLOT_ROLE = ['Basic', 'Control', 'Power', 'Ultimate', 'Mobility'];
-const TYPE_ICON: Record<string, string> = { Enhancement: '💪', Emission: '📡', Transmutation: '⚡', Conjuration: '🔗', Manipulation: '🧵', Specialist: '🌀' };
+const TYPE_ICON: Record<string, string> = { Enhancement: 'EN', Emission: 'EM', Transmutation: 'TR', Conjuration: 'CO', Manipulation: 'MA', Specialist: 'SP' };
 const iconOf = (typ: string) => TYPE_ICON[typ.split(' · ')[0]] ?? '✦';
 
 function Stat({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
@@ -22,9 +22,9 @@ function Stat({ label, value, max, color }: { label: string; value: number; max:
 }
 
 const FORMATS: { id: Format; name: string; sub: string; n: string; icon: string }[] = [
-  { id: 'solo', name: 'SOLO', sub: 'Every hunter for themselves', n: '100 hunters', icon: '👤' },
-  { id: 'duos', name: 'DUOS', sub: 'You + 1 AI partner', n: '50 teams of 2', icon: '👥' },
-  { id: 'squads', name: 'SQUADS', sub: 'You + 3 AI teammates', n: '25 teams of 4', icon: '🛡️' },
+  { id: 'solo', name: 'SOLO', sub: 'Every hunter for themselves', n: '100 hunters', icon: '1' },
+  { id: 'duos', name: 'DUOS', sub: 'You + 1 AI partner', n: '50 teams of 2', icon: '2' },
+  { id: 'squads', name: 'SQUADS', sub: 'You + 3 AI teammates', n: '25 teams of 4', icon: '4' },
 ];
 
 export default function Menu({
@@ -110,9 +110,9 @@ export default function Menu({
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           <div className="hidden items-center gap-3 rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-[10px] font-black tracking-widest text-white/70 backdrop-blur md:flex">
-            <span>🏆 <b className="text-yellow-300">{prof.wins + prof.brWins}</b> WINS</span>
+            <span><b className="text-yellow-300">{prof.wins + prof.brWins}</b> WINS</span>
             <span>☠ <b className="text-red-300">{prof.kills + prof.brKills}</b> KOs</span>
-            <span>👑 BEST <b className="text-fuchsia-300">{prof.brBest ? '#' + prof.brBest : '—'}</b></span>
+            <span>BEST <b className="text-fuchsia-300">{prof.brBest ? '#' + prof.brBest : '—'}</b></span>
           </div>
           <button onClick={onSettings} className="rounded-xl border border-white/25 bg-black/55 px-3 py-2 text-[11px] font-black tracking-widest backdrop-blur transition hover:border-yellow-300 hover:text-yellow-200 sm:px-4">⚙ SETTINGS</button>
         </div>
